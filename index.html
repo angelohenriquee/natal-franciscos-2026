@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Natal dos Franciscos 2026</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,10 +13,12 @@
 
   <style>
     :root {
-      --table-bg: #9a948b;
-      --paper-bg: #ece7de;
-      --paper-edge: #dfd8cc;
-      --ink: #2a2623;
+      --desk-bg: #2e2a26;
+      --paper-bg: #f0ebe1;
+      --paper-edge: #dfd8ca;
+      --cover-bg: #23201d;
+      --foil-gold: #c9b282;
+      --ink: #292522;
       --album-w: 1080;
       --album-h: 1920;
       --page-w: 1029;
@@ -37,25 +39,26 @@
       height: 100%;
       height: 100dvh;
       overflow: hidden;
-      background-color: var(--table-bg);
-      /* Luz direcional de janela vindo do canto superior esquerdo */
+      background-color: var(--desk-bg);
+      /* Mesa escura em linho/pedra com luz quente lateral de janela */
       background-image:
-        radial-gradient(ellipse 95% 75% at 15% 12%, rgba(255, 250, 240, 0.34) 0%, rgba(154, 148, 139, 0) 60%),
-        linear-gradient(142deg, rgba(255, 252, 245, 0.14) 0%, rgba(154, 148, 139, 0) 46%, rgba(42, 37, 31, 0.34) 100%);
+        radial-gradient(ellipse 90% 70% at 18% 15%, rgba(255, 240, 215, 0.16) 0%, rgba(46, 42, 38, 0) 62%),
+        radial-gradient(ellipse 80% 60% at 85% 90%, rgba(0, 0, 0, 0.55) 0%, rgba(46, 42, 38, 0) 70%),
+        linear-gradient(145deg, #3c3630 0%, #2b2723 48%, #1d1a17 100%);
       font-family: 'Cormorant Garamond', Georgia, serif;
       touch-action: none;
       position: fixed;
       inset: 0;
     }
 
-    /* Granulação orgânica da superfície da mesa */
-    .table-grain {
+    /* Textura sutil de superfície mineral/linho na mesa */
+    .desk-texture {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      opacity: 0.11;
-      mix-blend-mode: multiply;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.16;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       z-index: 0;
     }
 
@@ -86,72 +89,69 @@
       transform-style: preserve-3d;
     }
 
-    /* Iluminação global sutil sobre todo o álbum */
-    .global-light {
+    /* Base rígida de capa dura atrás das folhas abertas */
+    .book-board {
       position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 140;
-      background: linear-gradient(
-        135deg,
-        rgba(255, 252, 244, 0.08) 0%,
-        rgba(255, 252, 244, 0) 45%,
-        rgba(38, 32, 26, 0.11) 100%
-      );
-      mix-blend-mode: soft-light;
-    }
-
-    /* Folhas de baixo desalinhadas para dar espessura e realismo físico */
-    .under-sheet {
-      position: absolute;
-      width: 1029px;
-      height: 790px;
-      background: var(--paper-edge);
-      pointer-events: none;
+      left: 11px;
+      top: 142px;
+      width: 1058px;
+      height: 1636px;
+      background: linear-gradient(145deg, #2b2723 0%, #1c1916 100%);
+      border-radius: 6px;
       opacity: 0;
       transition: opacity 0.45s ease;
+      pointer-events: none;
+      z-index: 1;
       box-shadow:
-        2px 3px 6px rgba(24, 20, 16, 0.24),
-        10px 16px 34px rgba(22, 18, 14, 0.22);
+        /* Sombra de contato bem densa */
+        0 4px 10px rgba(0, 0, 0, 0.55),
+        /* Sombra projetada ampla pela luz lateral */
+        22px 34px 70px rgba(0, 0, 0, 0.68),
+        inset 1px 1px 0 rgba(255, 245, 225, 0.14),
+        inset -1px -1px 0 rgba(0, 0, 0, 0.6);
     }
 
-    .under-top-1 {
-      left: 19px;
-      top: 152px;
-      transform: rotate(-0.55deg);
-      z-index: 1;
-      background: #dbd4c8;
-    }
-
-    .under-top-2 {
-      left: 29px;
-      top: 155px;
-      transform: rotate(0.32deg);
-      z-index: 2;
-      background: #e6e0d6;
-    }
-
-    .under-bottom-1 {
-      left: 17px;
-      top: 981px;
-      transform: rotate(-0.92deg);
-      z-index: 1;
-      background: #dad2c6;
-    }
-
-    .under-bottom-2 {
-      left: 31px;
-      top: 975px;
-      transform: rotate(0.45deg);
-      z-index: 2;
-      background: #e7e1d7;
-    }
-
-    .under-visible {
+    .book-board.visible {
       opacity: 1;
     }
 
-    /* Slots fixos (1029 x 790) */
+    /* Espessura lateral do bloco de páginas (efeito fotolivro grosso) */
+    .page-block-edge {
+      position: absolute;
+      left: 22px;
+      width: 1036px;
+      height: 790px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      z-index: 2;
+      background: repeating-linear-gradient(
+        90deg,
+        #dcd4c5 0px,
+        #dcd4c5 1px,
+        #eae3d6 1px,
+        #eae3d6 2px
+      );
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .edge-top {
+      top: 152px;
+      height: 796px;
+      border-radius: 2px 2px 0 0;
+    }
+
+    .edge-bottom {
+      top: 972px;
+      height: 796px;
+      border-radius: 0 0 2px 2px;
+    }
+
+    .page-block-edge.visible {
+      opacity: 1;
+    }
+
+    /* Slots das páginas (1029 x 790 exatos) */
     .page-slot {
       position: absolute;
       left: 25.5px;
@@ -169,7 +169,51 @@
       top: 972px;
     }
 
-    /* Sombra dinâmica que cai sobre a página parada durante o giro */
+    /* Lombada central física (vinco Layflat entre os dois blocos) */
+    .spine-crease {
+      position: absolute;
+      left: 25.5px;
+      top: 928px;
+      width: 1029px;
+      height: 64px;
+      pointer-events: none;
+      z-index: 115;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      background: linear-gradient(
+        180deg,
+        rgba(30, 24, 18, 0) 0%,
+        rgba(30, 24, 18, 0.22) 26%,
+        rgba(18, 14, 10, 0.62) 48%,
+        rgba(255, 250, 240, 0.16) 52%,
+        rgba(30, 24, 18, 0.34) 70%,
+        rgba(30, 24, 18, 0) 100%
+      );
+    }
+
+    .spine-crease.visible {
+      opacity: 1;
+    }
+
+    /* Costura discreta no centro da lombada */
+    .spine-line {
+      position: absolute;
+      left: 25.5px;
+      top: 959px;
+      width: 1029px;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.65) 10%, rgba(0,0,0,0.65) 90%, rgba(0,0,0,0.2) 100%);
+      pointer-events: none;
+      z-index: 116;
+      opacity: 0;
+      transition: opacity 0.45s ease;
+    }
+
+    .spine-line.visible {
+      opacity: 1;
+    }
+
+    /* Sombras dinâmicas na página parada durante o giro */
     .static-cast-shade {
       position: absolute;
       inset: 0;
@@ -179,14 +223,14 @@
     }
 
     .shade-top {
-      background: linear-gradient(0deg, rgba(24, 20, 15, 0.55) 0%, rgba(24, 20, 15, 0.14) 52%, rgba(24, 20, 15, 0) 100%);
+      background: linear-gradient(0deg, rgba(16, 13, 10, 0.62) 0%, rgba(16, 13, 10, 0.18) 50%, rgba(16, 13, 10, 0) 100%);
     }
 
     .shade-bottom {
-      background: linear-gradient(180deg, rgba(24, 20, 15, 0.55) 0%, rgba(24, 20, 15, 0.14) 52%, rgba(24, 20, 15, 0) 100%);
+      background: linear-gradient(180deg, rgba(16, 13, 10, 0.62) 0%, rgba(16, 13, 10, 0.18) 50%, rgba(16, 13, 10, 0) 100%);
     }
 
-    /* Capa centralizada verticalmente */
+    /* Capa dura de linho escuro com hot stamping dourado */
     .cover-wrapper {
       position: absolute;
       left: 25.5px;
@@ -209,7 +253,69 @@
       visibility: hidden;
     }
 
-    /* Superfície da folha com sombra de contato + sombra projetada direcional */
+    .cover-face {
+      position: absolute;
+      inset: 0;
+      width: 1029px;
+      height: 790px;
+      border-radius: 5px;
+      background-color: var(--cover-bg);
+      background-image:
+        radial-gradient(ellipse at 25% 20%, rgba(255, 240, 210, 0.08) 0%, rgba(35, 32, 29, 0) 60%),
+        linear-gradient(145deg, #2d2925 0%, #221f1c 55%, #171513 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        /* Lombada esquerda com sulco de dobra */
+        inset 36px 0 28px rgba(0, 0, 0, 0.45),
+        inset 1px 1px 0 rgba(255, 245, 225, 0.14),
+        inset -2px -2px 4px rgba(0, 0, 0, 0.65),
+        /* Sombra externa realista sobre a mesa */
+        0 6px 14px rgba(0, 0, 0, 0.55),
+        22px 32px 64px rgba(0, 0, 0, 0.72);
+    }
+
+    /* Trama sutil de tecido linho na capa */
+    .linen-texture {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 12 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 0h12v1H0zM0 6h12v1H0zM0 0h1v12H0zM6 0h1v12H6z' fill='%23ffffff' fill-opacity='0.14'/%3E%3C/svg%3E");
+    }
+
+    /* Moldura fina gravada na capa */
+    .cover-deboss-frame {
+      position: absolute;
+      inset: 44px;
+      border: 1px solid rgba(201, 178, 130, 0.22);
+      border-radius: 2px;
+      pointer-events: none;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.65);
+    }
+
+    .cover-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-weight: 400;
+      font-size: 64px;
+      letter-spacing: 0.06em;
+      color: var(--foil-gold);
+      text-align: center;
+      line-height: 1.3;
+      padding: 0 90px;
+      position: relative;
+      z-index: 3;
+      /* Efeito metálico dourado em baixo-relevo */
+      background: linear-gradient(160deg, #e5d2a7 0%, #c9b282 42%, #9e875c 78%, #d8c294 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.85));
+    }
+
+    /* Superfície da folha de papel algodão */
     .sheet-face {
       position: absolute;
       inset: 0;
@@ -220,35 +326,29 @@
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       box-shadow:
-        /* Borda iluminada no topo/esquerda e espessura na base/direita */
-        inset 1px 1px 0 rgba(255, 253, 248, 0.65),
-        inset -1px -1px 0 rgba(120, 108, 92, 0.18),
-        /* Sombra de contato curta e densa */
-        2px 3px 5px rgba(24, 20, 16, 0.28),
-        /* Sombra projetada difusa pela luz lateral */
-        14px 22px 46px rgba(22, 18, 14, 0.28),
-        4px 8px 18px rgba(22, 18, 14, 0.18);
+        inset 1px 1px 0 rgba(255, 253, 248, 0.72),
+        inset -1px -1px 0 rgba(120, 108, 92, 0.2),
+        0 2px 5px rgba(0, 0, 0, 0.22);
     }
 
-    /* Textura de fibra de papel algodão aplicada POR CIMA das fotos */
+    /* Textura de fibra de papel algodão aplicada POR CIMA de fotos e textos */
     .paper-texture {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      opacity: 0.26;
+      opacity: 0.25;
       mix-blend-mode: multiply;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 280 280' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 280 280' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
       z-index: 4;
     }
 
-    /* Caimento de luz direcional + vinco de lombada */
+    /* Caimento de luz direcional natural */
     .paper-light {
       position: absolute;
       inset: 0;
       pointer-events: none;
       background:
-        linear-gradient(142deg, rgba(255, 252, 244, 0.14) 0%, rgba(255, 252, 244, 0) 42%, rgba(45, 38, 30, 0.10) 100%),
-        linear-gradient(180deg, rgba(45, 38, 30, 0.08) 0%, rgba(255, 255, 255, 0) 11%, rgba(255, 255, 255, 0) 88%, rgba(45, 38, 30, 0.11) 100%);
+        linear-gradient(142deg, rgba(255, 252, 244, 0.16) 0%, rgba(255, 252, 244, 0) 44%, rgba(36, 30, 24, 0.12) 100%);
       z-index: 5;
     }
 
@@ -268,21 +368,7 @@
       object-fit: cover;
       display: block;
       pointer-events: none;
-      /* Leve ajuste tonal para parecer tinta matte sobre papel algodão */
-      filter: contrast(0.97) saturate(0.96);
-    }
-
-    /* Textos com leve aspecto de tinta absorvida */
-    .editorial-title {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-weight: 400;
-      font-size: 66px;
-      letter-spacing: 0.03em;
-      color: var(--ink);
-      text-align: center;
-      line-height: 1.28;
-      padding: 0 80px;
-      opacity: 0.92;
+      filter: contrast(0.96) saturate(0.95);
     }
 
     .editorial-quote {
@@ -292,7 +378,7 @@
       font-size: 48px;
       color: var(--ink);
       text-align: center;
-      line-height: 1.48;
+      line-height: 1.5;
       padding: 0 110px;
       opacity: 0.9;
     }
@@ -300,49 +386,11 @@
     .editorial-year {
       font-family: 'Playfair Display', Georgia, serif;
       font-weight: 400;
-      font-size: 92px;
-      letter-spacing: 0.14em;
+      font-size: 94px;
+      letter-spacing: 0.16em;
       color: var(--ink);
       text-align: center;
-      opacity: 0.92;
-    }
-
-    /* Furos com profundidade e borda de papel */
-    .punch-hole {
-      position: absolute;
-      width: 19px;
-      height: 19px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 38% 35%, #4a453f 0%, #1c1916 68%, #0e0c0a 100%);
-      box-shadow:
-        inset 1px 2px 4px rgba(0, 0, 0, 0.88),
-        0 1px 1px rgba(255, 252, 245, 0.55);
-      z-index: 6;
-      pointer-events: none;
-    }
-
-    .slot-top .punch-hole { bottom: 32px; }
-    .slot-bottom .punch-hole { top: 32px; }
-
-    .hole-1 { left: 217.5px; }
-    .hole-2 { left: 505px; }
-    .hole-3 { left: 792.5px; }
-
-    /* Argolas metálicas finas em SVG com sombra dupla */
-    .rings-layer {
-      position: absolute;
-      left: 25.5px;
-      top: 896px;
-      width: 1029px;
-      height: 128px;
-      pointer-events: none;
-      z-index: 120;
-      opacity: 0;
-      transition: opacity 0.45s ease;
-    }
-
-    .rings-layer.visible {
-      opacity: 1;
+      opacity: 0.88;
     }
 
     /* Folha animada (flip 3D) */
@@ -399,9 +447,9 @@
       transform: translateX(-50%);
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
       font-size: 12px;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: rgba(42, 38, 35, 0.72);
+      color: rgba(235, 226, 210, 0.78);
       z-index: 200;
       pointer-events: none;
       transition: opacity 0.6s ease;
@@ -417,7 +465,7 @@
       font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
       font-size: 12px;
       letter-spacing: 0.12em;
-      color: rgba(42, 38, 35, 0.55);
+      color: rgba(235, 226, 210, 0.65);
       z-index: 200;
       pointer-events: none;
       opacity: 0;
@@ -428,22 +476,21 @@
   </style>
 </head>
 <body>
-  <div class="table-grain"></div>
+  <div class="desk-texture"></div>
 
   <div class="viewport">
     <div class="stage-scaler" id="scaler">
       <div class="album" id="album">
-        <!-- Folhas de baixo desalinhadas para dar espessura física -->
-        <div class="under-sheet under-top-1" id="underT1"></div>
-        <div class="under-sheet under-top-2" id="underT2"></div>
-        <div class="under-sheet under-bottom-1" id="underB1"></div>
-        <div class="under-sheet under-bottom-2" id="underB2"></div>
+        <!-- Base rígida de capa dura e espessura lateral do bloco de folhas -->
+        <div class="book-board" id="bookBoard"></div>
+        <div class="page-block-edge edge-top" id="edgeTop"></div>
+        <div class="page-block-edge edge-bottom" id="edgeBottom"></div>
 
-        <!-- Slots das páginas -->
+        <!-- Slots das páginas (1029 x 790) -->
         <div class="page-slot slot-top" id="slotTop"></div>
         <div class="page-slot slot-bottom" id="slotBottom"></div>
 
-        <!-- Sombras projetadas dinamicamente nas páginas paradas durante o giro -->
+        <!-- Sombras dinâmicas projetadas nas páginas paradas durante o giro -->
         <div class="page-slot slot-top" style="pointer-events:none; z-index:40;">
           <div class="static-cast-shade shade-top" id="staticShadeTop"></div>
         </div>
@@ -451,55 +498,20 @@
           <div class="static-cast-shade shade-bottom" id="staticShadeBottom"></div>
         </div>
 
-        <!-- Capa -->
+        <!-- Lombada central física (Layflat) -->
+        <div class="spine-crease" id="spineCrease"></div>
+        <div class="spine-line" id="spineLine"></div>
+
+        <!-- Capa dura de linho com hot stamping dourado -->
         <div class="cover-wrapper" id="cover">
-          <div class="sheet-face">
-            <div class="sheet-content">
-              <h1 class="editorial-title">Natal dos Franciscos<br>2026</h1>
-            </div>
-            <div class="paper-texture"></div>
-            <div class="paper-light"></div>
+          <div class="cover-face">
+            <div class="linen-texture"></div>
+            <div class="cover-deboss-frame"></div>
+            <h1 class="cover-title">Natal dos Franciscos<br>2026</h1>
           </div>
         </div>
 
-        <!-- 3 argolas metálicas finas em SVG com sombra dupla -->
-        <div class="rings-layer" id="rings">
-          <svg width="1029" height="128" viewBox="0 0 1029 128" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <filter id="ringShadow" x="-30%" y="-20%" width="200%" height="180%">
-                <feDropShadow dx="2" dy="3" stdDeviation="1.6" flood-color="#0f0c09" flood-opacity="0.52"/>
-                <feDropShadow dx="7" dy="10" stdDeviation="4.5" flood-color="#14110e" flood-opacity="0.34"/>
-              </filter>
-              <linearGradient id="wireGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#121110"/>
-                <stop offset="40%" stop-color="#6a655e"/>
-                <stop offset="65%" stop-color="#2c2a27"/>
-                <stop offset="100%" stop-color="#0e0d0c"/>
-              </linearGradient>
-            </defs>
-
-            <!-- Argola 1 -->
-            <g filter="url(#ringShadow)">
-              <path d="M227 16 C214 38, 214 90, 227 112" stroke="url(#wireGrad)" stroke-width="6.5" stroke-linecap="round"/>
-              <path d="M227 16 C229.5 38, 229.5 90, 227 112" stroke="rgba(255,252,245,0.28)" stroke-width="1.3" stroke-linecap="round"/>
-            </g>
-
-            <!-- Argola 2 -->
-            <g filter="url(#ringShadow)">
-              <path d="M514.5 16 C501.5 38, 501.5 90, 514.5 112" stroke="url(#wireGrad)" stroke-width="6.5" stroke-linecap="round"/>
-              <path d="M514.5 16 C517 38, 517 90, 514.5 112" stroke="rgba(255,252,245,0.28)" stroke-width="1.3" stroke-linecap="round"/>
-            </g>
-
-            <!-- Argola 3 -->
-            <g filter="url(#ringShadow)">
-              <path d="M802 16 C789 38, 789 90, 802 112" stroke="url(#wireGrad)" stroke-width="6.5" stroke-linecap="round"/>
-              <path d="M802 16 C804.5 38, 804.5 90, 802 112" stroke="rgba(255,252,245,0.28)" stroke-width="1.3" stroke-linecap="round"/>
-            </g>
-          </svg>
-        </div>
-
         <div id="flipContainer"></div>
-        <div class="global-light"></div>
       </div>
     </div>
   </div>
@@ -540,13 +552,11 @@
     const staticShadeTop = document.getElementById('staticShadeTop');
     const staticShadeBottom = document.getElementById('staticShadeBottom');
     const coverEl = document.getElementById('cover');
-    const ringsEl = document.getElementById('rings');
-    const underEls = [
-      document.getElementById('underT1'),
-      document.getElementById('underT2'),
-      document.getElementById('underB1'),
-      document.getElementById('underB2')
-    ];
+    const bookBoard = document.getElementById('bookBoard');
+    const edgeTop = document.getElementById('edgeTop');
+    const edgeBottom = document.getElementById('edgeBottom');
+    const spineCrease = document.getElementById('spineCrease');
+    const spineLine = document.getElementById('spineLine');
     const flipContainer = document.getElementById('flipContainer');
     const hintEl = document.getElementById('hint');
     const counterEl = document.getElementById('counter');
@@ -575,7 +585,7 @@
       });
     }
 
-    function buildFaceHTML(block, includeHoles = true) {
+    function buildFaceHTML(block) {
       let inner = '';
       if (!block || block.type === 'blank') {
         inner = '';
@@ -587,26 +597,21 @@
         inner = `<img src="${block.src}" alt="" draggable="false" loading="eager" />`;
       }
 
-      const holes = includeHoles
-        ? `
-          <div class="punch-hole hole-1"></div>
-          <div class="punch-hole hole-2"></div>
-          <div class="punch-hole hole-3"></div>
-        `
-        : '';
-
       return `
         <div class="sheet-face">
           <div class="sheet-content">${inner}</div>
           <div class="paper-texture"></div>
           <div class="paper-light"></div>
-          ${holes}
         </div>
       `;
     }
 
-    function setUnderVisible(show) {
-      underEls.forEach((el) => el.classList.toggle('under-visible', show));
+    function setBookVisible(show) {
+      bookBoard.classList.toggle('visible', show);
+      edgeTop.classList.toggle('visible', show);
+      edgeBottom.classList.toggle('visible', show);
+      spineCrease.classList.toggle('visible', show);
+      spineLine.classList.toggle('visible', show);
     }
 
     function updateCounter() {
@@ -624,18 +629,16 @@
 
       if (idx === 0) {
         coverEl.classList.remove('opened', 'hidden');
-        ringsEl.classList.remove('visible');
-        setUnderVisible(false);
+        setBookVisible(false);
         slotTop.innerHTML = '';
         slotBottom.innerHTML = '';
         hintEl.textContent = 'Arraste para cima para abrir';
         hintEl.classList.remove('fade');
       } else {
         const s = spreads[idx];
-        slotTop.innerHTML = buildFaceHTML(s.top, true);
-        slotBottom.innerHTML = buildFaceHTML(s.bottom, true);
-        ringsEl.classList.add('visible');
-        setUnderVisible(true);
+        slotTop.innerHTML = buildFaceHTML(s.top);
+        slotBottom.innerHTML = buildFaceHTML(s.bottom);
+        setBookVisible(true);
         if (idx === 1) {
           hintEl.textContent = 'Arraste para cima ou para baixo';
           setTimeout(() => hintEl.classList.add('fade'), 2200);
@@ -680,17 +683,17 @@
       const fromSpread = spreads[currentIndex];
       const toSpread = spreads[currentIndex + 1];
 
-      slotBottom.innerHTML = buildFaceHTML(toSpread.bottom, true);
+      slotBottom.innerHTML = buildFaceHTML(toSpread.bottom);
 
       const leaf = document.createElement('div');
       leaf.className = 'flip-leaf from-bottom';
       leaf.innerHTML = `
         <div class="flip-face-front">
-          ${buildFaceHTML(fromSpread.bottom, true)}
+          ${buildFaceHTML(fromSpread.bottom)}
           <div class="flip-shade" id="shadeFront"></div>
         </div>
         <div class="flip-face-back">
-          ${buildFaceHTML(toSpread.top, true)}
+          ${buildFaceHTML(toSpread.top)}
           <div class="flip-shade" id="shadeBack"></div>
         </div>
       `;
@@ -728,7 +731,7 @@
           requestAnimationFrame(tick);
         } else {
           currentIndex += 1;
-          slotTop.innerHTML = buildFaceHTML(toSpread.top, true);
+          slotTop.innerHTML = buildFaceHTML(toSpread.top);
           flipContainer.innerHTML = '';
           staticShadeTop.style.opacity = 0;
           staticShadeBottom.style.opacity = 0;
@@ -749,17 +752,17 @@
       const fromSpread = spreads[currentIndex];
       const toSpread = spreads[currentIndex - 1];
 
-      slotTop.innerHTML = buildFaceHTML(toSpread.top, true);
+      slotTop.innerHTML = buildFaceHTML(toSpread.top);
 
       const leaf = document.createElement('div');
       leaf.className = 'flip-leaf from-top';
       leaf.innerHTML = `
         <div class="flip-face-front">
-          ${buildFaceHTML(fromSpread.top, true)}
+          ${buildFaceHTML(fromSpread.top)}
           <div class="flip-shade" id="shadeFront"></div>
         </div>
         <div class="flip-face-back">
-          ${buildFaceHTML(toSpread.bottom, true)}
+          ${buildFaceHTML(toSpread.bottom)}
           <div class="flip-shade" id="shadeBack"></div>
         </div>
       `;
@@ -798,7 +801,7 @@
           requestAnimationFrame(tick);
         } else {
           currentIndex -= 1;
-          slotBottom.innerHTML = buildFaceHTML(toSpread.bottom, true);
+          slotBottom.innerHTML = buildFaceHTML(toSpread.bottom);
           flipContainer.innerHTML = '';
           staticShadeTop.style.opacity = 0;
           staticShadeBottom.style.opacity = 0;
