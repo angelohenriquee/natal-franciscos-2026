@@ -66,7 +66,6 @@
       overflow: hidden;
     }
 
-    /* Camada que recebe o zoom de pinça (controlado por JS, não pelo Safari) */
     .zoom-layer {
       width: 100%;
       height: 100%;
@@ -83,6 +82,8 @@
       position: relative;
       transform-origin: center center;
       flex-shrink: 0;
+      perspective: 2200px;
+      perspective-origin: 50% 48%;
     }
 
     .album {
@@ -91,7 +92,6 @@
       height: 1920px;
     }
 
-    /* Folhas de baixo desalinhadas */
     .under-sheet {
       position: absolute;
       width: 1029px;
@@ -118,6 +118,7 @@
       height: 790px;
       z-index: 10;
       transition: transform 0.5s ease;
+      transform: translateZ(0);
     }
 
     .slot-top { top: 158px; }
@@ -162,6 +163,7 @@
       overflow: hidden;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
+      transform: translateZ(0);
       box-shadow:
         inset 1px 1px 0 rgba(255, 253, 248, 0.72),
         inset -1px -1px 0 rgba(90, 80, 66, 0.28),
@@ -207,6 +209,7 @@
       object-fit: cover;
       display: block;
       pointer-events: none;
+      transform: translateZ(0);
     }
 
     .editorial-title {
@@ -280,8 +283,10 @@
       width: 1029px;
       height: 790px;
       transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
       z-index: 90;
       pointer-events: none;
+      will-change: transform;
     }
 
     .flip-leaf.from-bottom { top: 972px; transform-origin: center -12px; }
@@ -294,9 +299,10 @@
       height: 790px;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
+      transform: translateZ(0);
     }
 
-    .flip-face-back { transform: rotateX(180deg); }
+    .flip-face-back { transform: rotateX(180deg) translateZ(0); }
 
     .flip-shade {
       position: absolute;
@@ -435,6 +441,7 @@
 
     let currentIndex = 0;
     let isAnimating = false;
+    const preloaded = new Map();
 
     const zoomLayer = document.getElementById('zoomLayer');
     const scaler = document.getElementById('scaler');
@@ -452,7 +459,24 @@
     const hintEl = document.getElementById('hint');
     const counterEl = document.getElementById('counter');
 
-    /* Zoom e pan suaves controlados por JS (não estoura a RAM do Safari) */
+    /* Pré-carrega e decodifica apenas a abertura anterior e a próxima (rápido e leve na RAM) */
+    function warmImage(src) {
+      if (!src || preloaded.has(src)) return;
+      const img = new Image();
+      img.src = src;
+      preloaded.set(src, img);
+      if (img.decode) img.decode().catch(() => {});
+    }
+
+    function preloadNeighbors(idx) {
+      [idx - 1, idx + 1].forEach((i) => {
+        const s = spreads[i];
+        if (!s) return;
+        if (s.top && s.top.type === 'image') warmImage(s.top.src);
+        if (s.bottom && s.bottom.type === 'image') warmImage(s.bottom.src);
+      });
+    }
+
     let zScale = 1;
     let zTx = 0;
     let zTy = 0;
@@ -520,7 +544,7 @@
       } else if (block && block.type === 'year') {
         inner = `<p class="editorial-year">${block.text}</p>`;
       } else if (block && block.type === 'image') {
-        inner = `<img src="${block.src}" alt="" draggable="false" decoding="async" />`;
+        inner = `<img src="${block.src}" alt="" draggable="false" decoding="sync" />`;
       }
 
       const holes = includeHoles
@@ -576,6 +600,7 @@
         }
       }
       updateUIControls();
+      preloadNeighbors(idx);
     }
 
     function openCover() {
@@ -603,47 +628,53 @@
       isAnimating = true;
       const fromSpread = spreads[currentIndex];
       const toSpread = spreads[currentIndex + 1];
-      slotBottom.innerHTML = buildFaceHTML(toSpread.bottom, true);
 
       const leaf = document.createElement('div');
       leaf.className = 'flip-leaf from-bottom';
+      leaf.style.transform = 'rotateX(0deg)';
       leaf.innerHTML = `
         <div class="flip-face-front">${buildFaceHTML(fromSpread.bottom, true)}<div class="flip-shade" id="shadeFront"></div></div>
         <div class="flip-face-back">${buildFaceHTML(toSpread.top, true)}<div class="flip-shade" id="shadeBack"></div></div>
       `;
       flipContainer.appendChild(leaf);
 
-      const shadeFront = leaf.querySelector('#shadeFront');
-      const shadeBack = leaf.querySelector('#shadeBack');
-      const duration = 680;
-      const start = performance.now();
+      // Só troca a foto de baixo DEPOIS que a folha animada já está cobrindo o slot (elimina o glitch)
+      requestAnimationFrame(() => {
+        slotBottom.innerHTML = buildFaceHTML(toSpread.bottom, true);
 
-      function tick(now) {
-        const raw = Math.min((now - start) / duration, 1);
-        const eased = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
-        const angle = eased * 180;
-        leaf.style.transform = `rotateX(${angle}deg)`;
-        if (angle < 90) {
-          const p = angle / 90;
-          shadeFront.style.opacity = p * 0.44; shadeBack.style.opacity = 0;
-          staticShadeBottom.style.opacity = (1 - p) * 0.85; staticShadeTop.style.opacity = p * 0.3;
-        } else {
-          const p = (180 - angle) / 90;
-          shadeFront.style.opacity = 0; shadeBack.style.opacity = p * 0.38;
-          staticShadeBottom.style.opacity = 0; staticShadeTop.style.opacity = p * 0.92;
+        const shadeFront = leaf.querySelector('#shadeFront');
+        const shadeBack = leaf.querySelector('#shadeBack');
+        const duration = 640;
+        const start = performance.now();
+
+        function tick(now) {
+          const raw = Math.min((now - start) / duration, 1);
+          const eased = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+          const angle = eased * 180;
+          leaf.style.transform = `rotateX(${angle}deg)`;
+          if (angle < 90) {
+            const p = angle / 90;
+            shadeFront.style.opacity = p * 0.44; shadeBack.style.opacity = 0;
+            staticShadeBottom.style.opacity = (1 - p) * 0.85; staticShadeTop.style.opacity = p * 0.3;
+          } else {
+            const p = (180 - angle) / 90;
+            shadeFront.style.opacity = 0; shadeBack.style.opacity = p * 0.38;
+            staticShadeBottom.style.opacity = 0; staticShadeTop.style.opacity = p * 0.92;
+          }
+          if (raw < 1) requestAnimationFrame(tick);
+          else {
+            currentIndex += 1;
+            slotTop.innerHTML = buildFaceHTML(toSpread.top, true);
+            flipContainer.innerHTML = '';
+            staticShadeTop.style.opacity = 0; staticShadeBottom.style.opacity = 0;
+            updateStackHeight(currentIndex);
+            updateUIControls();
+            preloadNeighbors(currentIndex);
+            isAnimating = false;
+          }
         }
-        if (raw < 1) requestAnimationFrame(tick);
-        else {
-          currentIndex += 1;
-          slotTop.innerHTML = buildFaceHTML(toSpread.top, true);
-          flipContainer.innerHTML = '';
-          staticShadeTop.style.opacity = 0; staticShadeBottom.style.opacity = 0;
-          updateStackHeight(currentIndex);
-          updateUIControls();
-          isAnimating = false;
-        }
-      }
-      requestAnimationFrame(tick);
+        requestAnimationFrame(tick);
+      });
     }
 
     function flipPrev() {
@@ -654,48 +685,54 @@
       isAnimating = true;
       const fromSpread = spreads[currentIndex];
       const toSpread = spreads[currentIndex - 1];
-      slotTop.innerHTML = buildFaceHTML(toSpread.top, true);
 
       const leaf = document.createElement('div');
       leaf.className = 'flip-leaf from-top';
+      leaf.style.transform = 'rotateX(0deg)';
       leaf.innerHTML = `
         <div class="flip-face-front">${buildFaceHTML(fromSpread.top, true)}<div class="flip-shade" id="shadeFront"></div></div>
         <div class="flip-face-back">${buildFaceHTML(toSpread.bottom, true)}<div class="flip-shade" id="shadeBack"></div></div>
       `;
       flipContainer.appendChild(leaf);
 
-      const shadeFront = leaf.querySelector('#shadeFront');
-      const shadeBack = leaf.querySelector('#shadeBack');
-      const duration = 680;
-      const start = performance.now();
+      // Só troca a foto de cima DEPOIS que a folha animada já está cobrindo o slot (elimina o glitch)
+      requestAnimationFrame(() => {
+        slotTop.innerHTML = buildFaceHTML(toSpread.top, true);
 
-      function tick(now) {
-        const raw = Math.min((now - start) / duration, 1);
-        const eased = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
-        const angle = -eased * 180;
-        leaf.style.transform = `rotateX(${angle}deg)`;
-        const absAngle = Math.abs(angle);
-        if (absAngle < 90) {
-          const p = absAngle / 90;
-          shadeFront.style.opacity = p * 0.44; shadeBack.style.opacity = 0;
-          staticShadeTop.style.opacity = (1 - p) * 0.85; staticShadeBottom.style.opacity = p * 0.3;
-        } else {
-          const p = (180 - absAngle) / 90;
-          shadeFront.style.opacity = 0; shadeBack.style.opacity = p * 0.38;
-          staticShadeTop.style.opacity = 0; staticShadeBottom.style.opacity = p * 0.92;
+        const shadeFront = leaf.querySelector('#shadeFront');
+        const shadeBack = leaf.querySelector('#shadeBack');
+        const duration = 640;
+        const start = performance.now();
+
+        function tick(now) {
+          const raw = Math.min((now - start) / duration, 1);
+          const eased = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
+          const angle = -eased * 180;
+          leaf.style.transform = `rotateX(${angle}deg)`;
+          const absAngle = Math.abs(angle);
+          if (absAngle < 90) {
+            const p = absAngle / 90;
+            shadeFront.style.opacity = p * 0.44; shadeBack.style.opacity = 0;
+            staticShadeTop.style.opacity = (1 - p) * 0.85; staticShadeBottom.style.opacity = p * 0.3;
+          } else {
+            const p = (180 - absAngle) / 90;
+            shadeFront.style.opacity = 0; shadeBack.style.opacity = p * 0.38;
+            staticShadeTop.style.opacity = 0; staticShadeBottom.style.opacity = p * 0.92;
+          }
+          if (raw < 1) requestAnimationFrame(tick);
+          else {
+            currentIndex -= 1;
+            slotBottom.innerHTML = buildFaceHTML(toSpread.bottom, true);
+            flipContainer.innerHTML = '';
+            staticShadeTop.style.opacity = 0; staticShadeBottom.style.opacity = 0;
+            updateStackHeight(currentIndex);
+            updateUIControls();
+            preloadNeighbors(currentIndex);
+            isAnimating = false;
+          }
         }
-        if (raw < 1) requestAnimationFrame(tick);
-        else {
-          currentIndex -= 1;
-          slotBottom.innerHTML = buildFaceHTML(toSpread.bottom, true);
-          flipContainer.innerHTML = '';
-          staticShadeTop.style.opacity = 0; staticShadeBottom.style.opacity = 0;
-          updateStackHeight(currentIndex);
-          updateUIControls();
-          isAnimating = false;
-        }
-      }
-      requestAnimationFrame(tick);
+        requestAnimationFrame(tick);
+      });
     }
 
     function getDist(t1, t2) {
@@ -742,7 +779,6 @@
       if (e.changedTouches.length !== 1) return;
 
       const now = Date.now();
-      // Toque duplo reseta o zoom
       if (zScale > 1.05 && now - lastTapTime < 280) {
         zScale = 1;
         applyZoomTransform();
