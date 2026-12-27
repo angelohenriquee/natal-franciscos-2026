@@ -92,7 +92,7 @@
       height: 1920px;
     }
 
-    /* Folhas de baixo desalinhadas com sombra fixa na GPU */
+    /* Folhas de baixo desalinhadas */
     .under-sheet {
       position: absolute;
       width: 1029px;
@@ -113,21 +113,27 @@
     .under-bottom-2 { left: 31px; top: 975px; transform: rotate(0.45deg); z-index: 2; background: #e8e2d7; }
     .under-visible { opacity: 1; }
 
-    /* Slots fixos (1029 x 790) */
+    /* Slots fixos (1029 x 790) - começam ocultos para não aparecer atrás da capa */
     .page-slot {
       position: absolute;
       left: 25.5px;
       width: 1029px;
       height: 790px;
       z-index: 10;
+      opacity: 0;
+      visibility: hidden;
       transform: translate3d(0, 0, 0);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+    }
+
+    .page-slot.visible {
+      opacity: 1;
+      visibility: visible;
     }
 
     .slot-top { top: 158px; }
     .slot-bottom { top: 972px; }
 
-    /* Camada de sombra estática por trás dos slots para evitar repaint */
     .slot-shadow {
       position: absolute;
       left: 25.5px;
@@ -143,7 +149,6 @@
     .shadow-top { top: 158px; }
     .shadow-bottom { top: 972px; }
 
-    /* Sombras dinâmicas na página parada durante o giro */
     .static-cast-shade {
       position: absolute;
       inset: 0;
@@ -161,8 +166,8 @@
       background: linear-gradient(180deg, rgba(16, 12, 9, 0.72) 0%, rgba(16, 12, 9, 0.22) 52%, rgba(16, 12, 9, 0) 100%);
     }
 
-    /* Capa centralizada verticalmente */
-    .cover-wrapper {
+    /* Capa e contracapa centralizadas verticalmente */
+    .single-page-wrapper {
       position: absolute;
       left: 25.5px;
       top: 565px;
@@ -170,14 +175,22 @@
       height: 790px;
       z-index: 50;
       transform-origin: top center;
-      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease;
       will-change: transform, opacity;
     }
 
-    .cover-wrapper.opened { transform: translateY(-407px); pointer-events: none; }
-    .cover-wrapper.hidden { opacity: 0; visibility: hidden; }
+    .single-page-wrapper.opened {
+      transform: translateY(-380px);
+      opacity: 0;
+      pointer-events: none;
+    }
 
-    /* Superfície da folha com sombra fixa (sem repaint) */
+    .single-page-wrapper.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
     .sheet-face {
       position: absolute;
       inset: 0;
@@ -299,7 +312,6 @@
 
     .rings-layer.visible { opacity: 1; }
 
-    /* Única folha animada reciclada (DOM fixo, transição nativa na GPU) */
     .flip-leaf {
       position: absolute;
       left: 25.5px;
@@ -313,9 +325,7 @@
       will-change: transform;
     }
 
-    .flip-leaf.active {
-      visibility: visible;
-    }
+    .flip-leaf.active { visibility: visible; }
 
     .flip-leaf.from-bottom {
       top: 972px;
@@ -349,9 +359,7 @@
       transform: translateZ(0);
     }
 
-    .flip-back {
-      transform: rotateX(180deg) translateZ(0);
-    }
+    .flip-back { transform: rotateX(180deg) translateZ(0); }
 
     .flip-shade {
       position: absolute;
@@ -412,7 +420,6 @@
           <div class="under-sheet under-bottom-1" id="underB1"></div>
           <div class="under-sheet under-bottom-2" id="underB2"></div>
 
-          <!-- Sombras de profundidade estáticas (animam apenas opacity) -->
           <div class="slot-shadow shadow-top" id="shadowTop"></div>
           <div class="slot-shadow shadow-bottom" id="shadowBottom"></div>
 
@@ -442,11 +449,22 @@
             <div class="static-cast-shade shade-bottom" id="staticShadeBottom"></div>
           </div>
 
-          <!-- Capa -->
-          <div class="cover-wrapper" id="cover">
+          <!-- Capa (página única inicial) -->
+          <div class="single-page-wrapper" id="cover">
             <div class="sheet-face">
               <div class="sheet-content">
                 <h1 class="editorial-title">Natal dos Franciscos<br>2026</h1>
+              </div>
+              <div class="paper-texture"></div>
+              <div class="paper-light"></div>
+            </div>
+          </div>
+
+          <!-- Contracapa (página única final "2026") -->
+          <div class="single-page-wrapper hidden" id="backCover">
+            <div class="sheet-face">
+              <div class="sheet-content">
+                <p class="editorial-year">2026</p>
               </div>
               <div class="paper-texture"></div>
               <div class="paper-light"></div>
@@ -530,11 +548,9 @@
       });
     }
 
-    spreads.push({
-      top: { type: 'blank' },
-      bottom: { type: 'year', text: '2026' }
-    });
+    spreads.push({ type: 'backCover' });
 
+    const LAST_INDEX = spreads.length - 1;
     let currentIndex = 0;
     let isAnimating = false;
     const preloaded = new Map();
@@ -550,6 +566,7 @@
     const staticShadeTop = document.getElementById('staticShadeTop');
     const staticShadeBottom = document.getElementById('staticShadeBottom');
     const coverEl = document.getElementById('cover');
+    const backCoverEl = document.getElementById('backCover');
     const ringsEl = document.getElementById('rings');
     const underT1 = document.getElementById('underT1');
     const underT2 = document.getElementById('underT2');
@@ -563,14 +580,11 @@
     const hintEl = document.getElementById('hint');
     const counterEl = document.getElementById('counter');
 
-    /* Preenche um slot reaproveitando a imagem já em cache quando possível */
     function fillContent(container, block) {
       if (!block || block.type === 'blank') {
         container.innerHTML = '';
       } else if (block.type === 'quote') {
         container.innerHTML = `<p class="editorial-quote">${block.text}</p>`;
-      } else if (block.type === 'year') {
-        container.innerHTML = `<p class="editorial-year">${block.text}</p>`;
       } else if (block.type === 'image') {
         const cached = preloaded.get(block.src);
         const existingImg = container.querySelector('img');
@@ -598,7 +612,7 @@
     function preloadNeighbors(idx) {
       [idx - 1, idx + 1, idx + 2].forEach((i) => {
         const s = spreads[i];
-        if (!s) return;
+        if (!s || s.type === 'cover' || s.type === 'backCover') return;
         if (s.top && s.top.type === 'image') warmImage(s.top.src);
         if (s.bottom && s.bottom.type === 'image') warmImage(s.bottom.src);
       });
@@ -635,9 +649,8 @@
     window.addEventListener('resize', fitViewport);
     fitViewport();
 
-    /* Atualiza altura e densidade das sombras apenas com transform e opacity */
     function updateStackHeight(idx) {
-      const total = spreads.length - 1;
+      const total = LAST_INDEX - 1;
       const progress = Math.max(0, Math.min(1, (idx - 1) / Math.max(1, total - 1)));
       const topHeight = progress;
       const bottomHeight = 1 - progress;
@@ -653,7 +666,10 @@
       underB2.style.transform = `translate(${bottomHeight * 4}px, ${bottomHeight * 3}px) rotate(${0.25 + bottomHeight * 0.35}deg)`;
     }
 
-    function setUnderVisible(show) {
+    function setSpreadChromeVisible(show) {
+      slotTop.classList.toggle('visible', show);
+      slotBottom.classList.toggle('visible', show);
+      ringsEl.classList.toggle('visible', show);
       [underT1, underT2, underB1, underB2].forEach((el) => el.classList.toggle('under-visible', show));
       if (!show) {
         shadowTop.style.opacity = 0;
@@ -662,31 +678,41 @@
     }
 
     function updateUIControls() {
-      if (currentIndex === 0) {
+      if (currentIndex === 0 || currentIndex === LAST_INDEX) {
         counterEl.classList.remove('visible');
         return;
       }
       counterEl.classList.add('visible');
-      counterEl.textContent = `${currentIndex} / ${spreads.length - 1}`;
+      counterEl.textContent = `${currentIndex} / ${LAST_INDEX - 1}`;
     }
 
     function renderStaticSpread(idx) {
       staticShadeTop.style.opacity = 0;
       staticShadeBottom.style.opacity = 0;
+
       if (idx === 0) {
+        setSpreadChromeVisible(false);
+        backCoverEl.classList.add('hidden');
         coverEl.classList.remove('opened', 'hidden');
-        ringsEl.classList.remove('visible');
-        setUnderVisible(false);
         slotTopContent.innerHTML = '';
         slotBottomContent.innerHTML = '';
         hintEl.textContent = 'Arraste para cima para abrir';
         hintEl.classList.remove('fade');
+      } else if (idx === LAST_INDEX) {
+        setSpreadChromeVisible(false);
+        coverEl.classList.add('hidden');
+        backCoverEl.classList.remove('opened', 'hidden');
+        slotTopContent.innerHTML = '';
+        slotBottomContent.innerHTML = '';
+        hintEl.textContent = 'Arraste para cima para voltar ao início';
+        hintEl.classList.remove('fade');
       } else {
         const s = spreads[idx];
+        coverEl.classList.add('hidden');
+        backCoverEl.classList.add('hidden');
         fillContent(slotTopContent, s.top);
         fillContent(slotBottomContent, s.bottom);
-        ringsEl.classList.add('visible');
-        setUnderVisible(true);
+        setSpreadChromeVisible(true);
         updateStackHeight(idx);
         if (idx === 1) {
           hintEl.textContent = 'Arraste para cima ou para baixo';
@@ -703,9 +729,20 @@
       if (isAnimating || currentIndex !== 0) return;
       isAnimating = true;
       currentIndex = 1;
-      renderStaticSpread(1);
+      const s = spreads[1];
+      fillContent(slotTopContent, s.top);
+      fillContent(slotBottomContent, s.bottom);
+      setSpreadChromeVisible(true);
+      updateStackHeight(1);
+      updateUIControls();
+      preloadNeighbors(1);
       coverEl.classList.add('opened');
-      setTimeout(() => { coverEl.classList.add('hidden'); isAnimating = false; }, 650);
+      hintEl.textContent = 'Arraste para cima ou para baixo';
+      setTimeout(() => hintEl.classList.add('fade'), 2200);
+      setTimeout(() => {
+        coverEl.classList.add('hidden');
+        isAnimating = false;
+      }, 650);
     }
 
     function closeCover() {
@@ -713,16 +750,55 @@
       isAnimating = true;
       coverEl.classList.remove('hidden');
       requestAnimationFrame(() => coverEl.classList.remove('opened'));
-      setTimeout(() => { currentIndex = 0; renderStaticSpread(0); isAnimating = false; }, 650);
+      setTimeout(() => {
+        currentIndex = 0;
+        renderStaticSpread(0);
+        isAnimating = false;
+      }, 650);
+    }
+
+    function openBackCover() {
+      if (isAnimating || currentIndex !== LAST_INDEX - 1) return;
+      isAnimating = true;
+      setSpreadChromeVisible(false);
+      backCoverEl.classList.remove('hidden', 'opened');
+      currentIndex = LAST_INDEX;
+      updateUIControls();
+      hintEl.textContent = 'Arraste para cima para voltar ao início';
+      hintEl.classList.remove('fade');
+      setTimeout(() => { isAnimating = false; }, 450);
+    }
+
+    function closeBackCover() {
+      if (isAnimating || currentIndex !== LAST_INDEX) return;
+      isAnimating = true;
+      backCoverEl.classList.add('hidden');
+      currentIndex = LAST_INDEX - 1;
+      renderStaticSpread(currentIndex);
+      setTimeout(() => { isAnimating = false; }, 450);
+    }
+
+    function restartToStart() {
+      if (isAnimating || currentIndex !== LAST_INDEX) return;
+      isAnimating = true;
+      backCoverEl.classList.add('opened');
+      setTimeout(() => {
+        currentIndex = 0;
+        renderStaticSpread(0);
+        isAnimating = false;
+      }, 500);
     }
 
     function runFlip(direction) {
       if (isAnimating || zScale > 1.05) return;
+
       if (direction === 'next') {
         if (currentIndex === 0) return openCover();
-        if (currentIndex >= spreads.length - 1) return;
+        if (currentIndex === LAST_INDEX - 1) return openBackCover();
+        if (currentIndex === LAST_INDEX) return restartToStart();
       } else {
         if (currentIndex === 1) return closeCover();
+        if (currentIndex === LAST_INDEX) return closeBackCover();
         if (currentIndex <= 0) return;
       }
 
@@ -732,17 +808,13 @@
       const targetIndex = isNext ? currentIndex + 1 : currentIndex - 1;
       const toSpread = spreads[targetIndex];
 
-      // 1. Prepara as faces na folha reciclada sem transição
       flipLeaf.className = 'flip-leaf ' + (isNext ? 'from-bottom' : 'from-top');
       fillContent(flipFrontContent, isNext ? fromSpread.bottom : fromSpread.top);
       fillContent(flipBackContent, isNext ? toSpread.top : toSpread.bottom);
       shadeFront.style.opacity = 0;
       shadeBack.style.opacity = 0;
-
-      // 2. Torna a folha visível no ângulo 0
       flipLeaf.classList.add('active');
 
-      // 3. No próximo frame (GPU já tem a folha desenhada), troca o fundo e dispara a transição
       requestAnimationFrame(() => {
         if (isNext) {
           fillContent(slotBottomContent, toSpread.bottom);
@@ -847,6 +919,7 @@
         else runFlip('prev');
       } else if (elapsed < 260) {
         if (currentIndex === 0) openCover();
+        else if (currentIndex === LAST_INDEX) restartToStart();
         else if (endY > window.innerHeight * 0.5) runFlip('next');
         else runFlip('prev');
       }
