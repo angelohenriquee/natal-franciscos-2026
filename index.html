@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.5, user-scalable=yes, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Natal dos Franciscos 2026</title>
@@ -39,22 +39,24 @@
       overflow: hidden;
       background-color: var(--table-bg);
       background-image:
-        radial-gradient(ellipse 95% 75% at 18% 12%, rgba(255, 252, 245, 0.48) 0%, rgba(203, 197, 186, 0) 62%),
-        linear-gradient(145deg, rgba(255, 253, 248, 0.24) 0%, rgba(203, 197, 186, 0) 46%, rgba(40, 34, 28, 0.28) 100%);
+        radial-gradient(ellipse 95% 75% at 18% 12%, rgba(255, 252, 245, 0.45) 0%, rgba(203, 197, 186, 0) 62%),
+        linear-gradient(145deg, rgba(255, 253, 248, 0.22) 0%, rgba(203, 197, 186, 0) 46%, rgba(40, 34, 28, 0.28) 100%);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       touch-action: pan-x pan-y pinch-zoom;
       position: fixed;
       inset: 0;
     }
 
-    /* Textura mais presente na mesa */
+    /* Textura leve e estática na mesa (zero custo de GPU no zoom) */
     .table-grain {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      opacity: 0.20;
-      mix-blend-mode: multiply;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: 0.35;
+      background-image:
+        repeating-radial-gradient(circle at 0 0, transparent 0, rgba(90, 80, 68, 0.08) 1px, transparent 2px),
+        repeating-linear-gradient(90deg, rgba(60, 52, 42, 0.04) 0px, rgba(60, 52, 42, 0.04) 1px, transparent 1px, transparent 4px);
+      background-size: 6px 6px, 4px 4px;
       z-index: 0;
     }
 
@@ -74,7 +76,7 @@
       position: relative;
       transform-origin: center center;
       flex-shrink: 0;
-      perspective: 2600px;
+      perspective: 2200px;
       perspective-origin: 50% 48%;
     }
 
@@ -82,10 +84,9 @@
       position: relative;
       width: 1080px;
       height: 1920px;
-      transform-style: preserve-3d;
     }
 
-    /* Folhas de baixo desalinhadas com sombra bem mais densa sobre a mesa */
+    /* Folhas de baixo desalinhadas com sombra densa e otimizada */
     .under-sheet {
       position: absolute;
       width: 1029px;
@@ -93,10 +94,10 @@
       background: var(--paper-edge);
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s ease;
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
       box-shadow:
         3px 5px 10px rgba(14, 11, 8, 0.48),
-        14px 24px 48px rgba(12, 9, 7, 0.42);
+        12px 20px 36px rgba(12, 9, 7, 0.42);
     }
 
     .under-top-1 {
@@ -135,24 +136,18 @@
       opacity: 1;
     }
 
-    /* Slots fixos (1029 x 790) com sombra controlada dinamicamente pela altura da pilha */
+    /* Slots fixos (1029 x 790) */
     .page-slot {
       position: absolute;
       left: 25.5px;
       width: 1029px;
       height: 790px;
-      transform-style: preserve-3d;
       z-index: 10;
       transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .slot-top {
-      top: 158px;
-    }
-
-    .slot-bottom {
-      top: 972px;
-    }
+    .slot-top { top: 158px; }
+    .slot-bottom { top: 972px; }
 
     /* Sombras dinâmicas na página parada durante o giro */
     .static-cast-shade {
@@ -179,13 +174,12 @@
       width: 1029px;
       height: 790px;
       z-index: 50;
-      transform-style: preserve-3d;
       transform-origin: top center;
       transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
     }
 
     .cover-wrapper.opened {
-      transform: translateY(-407px) rotateX(0deg);
+      transform: translateY(-407px);
       pointer-events: none;
     }
 
@@ -194,7 +188,7 @@
       visibility: hidden;
     }
 
-    /* Superfície da folha com sombras mais escuras e densas */
+    /* Superfície da folha com sombras densas e baixo custo de memória */
     .sheet-face {
       position: absolute;
       inset: 0;
@@ -208,18 +202,19 @@
         inset 1px 1px 0 rgba(255, 253, 248, 0.72),
         inset -1px -1px 0 rgba(90, 80, 66, 0.28),
         var(--stack-shadow, 3px 6px 12px rgba(12, 9, 7, 0.48)),
-        var(--cast-shadow, 18px 28px 56px rgba(10, 8, 6, 0.46));
+        var(--cast-shadow, 16px 24px 42px rgba(10, 8, 6, 0.46));
       transition: box-shadow 0.55s ease;
     }
 
-    /* Textura de papel algodão bem mais evidente */
+    /* Textura de papel leve (zero SVG filter pesado no zoom do iOS) */
     .paper-texture {
       position: absolute;
       inset: 0;
       pointer-events: none;
       opacity: 0.42;
-      mix-blend-mode: multiply;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
+      background-image:
+        repeating-linear-gradient(0deg, rgba(120, 108, 92, 0.06) 0px, rgba(120, 108, 92, 0.06) 1px, transparent 1px, transparent 3px),
+        repeating-linear-gradient(90deg, rgba(120, 108, 92, 0.05) 0px, rgba(120, 108, 92, 0.05) 1px, transparent 1px, transparent 4px);
       z-index: 4;
     }
 
@@ -249,7 +244,6 @@
       object-fit: cover;
       display: block;
       pointer-events: none;
-      filter: contrast(0.97) saturate(0.96);
     }
 
     /* Tipografia Sans Serif elegante em todos os textos */
@@ -308,7 +302,7 @@
     .hole-2 { left: 505px; }
     .hole-3 { left: 792.5px; }
 
-    /* Argolas metálicas finas em SVG com sombra mais densa */
+    /* Argolas metálicas finas em SVG */
     .rings-layer {
       position: absolute;
       left: 25.5px;
@@ -334,7 +328,6 @@
       transform-style: preserve-3d;
       z-index: 90;
       pointer-events: none;
-      will-change: transform;
     }
 
     .flip-leaf.from-bottom {
@@ -355,7 +348,6 @@
       height: 790px;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      transform-style: preserve-3d;
     }
 
     .flip-face-back {
@@ -441,14 +433,10 @@
           </div>
         </div>
 
-        <!-- 3 argolas metálicas finas em SVG com sombra mais densa -->
+        <!-- 3 argolas metálicas finas em SVG -->
         <div class="rings-layer" id="rings">
           <svg width="1029" height="128" viewBox="0 0 1029 128" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
-              <filter id="ringShadow" x="-30%" y="-20%" width="200%" height="180%">
-                <feDropShadow dx="2" dy="3" stdDeviation="1.8" flood-color="#080604" flood-opacity="0.72"/>
-                <feDropShadow dx="8" dy="12" stdDeviation="5" flood-color="#0a0806" flood-opacity="0.48"/>
-              </filter>
               <linearGradient id="wireGrad" x1="0" y1="0" x2="1" y2="0">
                 <stop offset="0%" stop-color="#121110"/>
                 <stop offset="40%" stop-color="#6a655e"/>
@@ -457,20 +445,20 @@
               </linearGradient>
             </defs>
 
-            <g filter="url(#ringShadow)">
-              <path d="M227 16 C214 38, 214 90, 227 112" stroke="url(#wireGrad)" stroke-width="6.5" stroke-linecap="round"/>
-              <path d="M227 16 C229.5 38, 229.5 90, 227 112" stroke="rgba(255,252,245,0.28)" stroke-width="1.3" stroke-linecap="round"/>
-            </g>
+            <!-- Sombra e arame 1 -->
+            <path d="M233 22 C220 44, 220 96, 233 118" stroke="rgba(8,6,4,0.45)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M227 16 C214 38, 214 90, 227 112" stroke="url(#wireGrad)" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M227 16 C229.5 38, 229.5 90, 227 112" stroke="rgba(255,252,245,0.28)" stroke-width="1.3" stroke-linecap="round"/>
 
-            <g filter="url(#ringShadow)">
-              <path d="M514.5 16 C501.5 38, 501.5 90, 514.5 112" stroke="url(#wireGrad)" stroke-width="6.5" stroke-linecap="round"/>
-              <path d="M514.5 16 C517 38, 517 90, 514.5 112" stroke="rgba(255,252,245,0.28)" stroke-width="1.3" stroke-linecap="round"/>
-            </g>
+            <!-- Sombra e arame 2 -->
+            <path d="M520.5 22 C507.5 44, 507.5 96, 520.5 118" stroke="rgba(8,6,4,0.45)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M514.5 16 C501.5 38, 501.5 90, 514.5 112" stroke="url(#wireGrad)" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M514.5 16 C517 38, 517 90, 514.5 112" stroke="rgba(255,252,245,0.28)" stroke-width="1.3" stroke-linecap="round"/>
 
-            <g filter="url(#ringShadow)">
-              <path d="M802 16 C789 38, 789 90, 802 112" stroke="url(#wireGrad)" stroke-width="6.5" stroke-linecap="round"/>
-              <path d="M802 16 C804.5 38, 804.5 90, 802 112" stroke="rgba(255,252,245,0.28)" stroke-width="1.3" stroke-linecap="round"/>
-            </g>
+            <!-- Sombra e arame 3 -->
+            <path d="M808 22 C795 44, 795 96, 808 118" stroke="rgba(8,6,4,0.45)" stroke-width="9" stroke-linecap="round"/>
+            <path d="M802 16 C789 38, 789 90, 802 112" stroke="url(#wireGrad)" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M802 16 C804.5 38, 804.5 90, 802 112" stroke="rgba(255,252,245,0.28)" stroke-width="1.3" stroke-linecap="round"/>
           </svg>
         </div>
 
@@ -534,20 +522,19 @@
     window.addEventListener('resize', fitViewport);
     fitViewport();
 
-    /* Atualiza a sensação de altura/volume das pilhas de papel com sombras mais densas */
     function updateStackHeight(idx) {
       const total = spreads.length - 1;
       const progress = Math.max(0, Math.min(1, (idx - 1) / Math.max(1, total - 1)));
-      const topHeight = progress;           // cresce conforme vira para cima
-      const bottomHeight = 1 - progress;    // diminui conforme sobra menos papel embaixo
+      const topHeight = progress;
+      const bottomHeight = 1 - progress;
 
-      const topSpread = 8 + topHeight * 18;
-      const topShadowY = 14 + topHeight * 28;
-      const topBlur = 28 + topHeight * 44;
+      const topSpread = 8 + topHeight * 14;
+      const topShadowY = 14 + topHeight * 22;
+      const topBlur = 24 + topHeight * 32;
 
-      const botSpread = 8 + bottomHeight * 18;
-      const botShadowY = 14 + bottomHeight * 28;
-      const botBlur = 28 + bottomHeight * 44;
+      const botSpread = 8 + bottomHeight * 14;
+      const botShadowY = 14 + bottomHeight * 22;
+      const botBlur = 24 + bottomHeight * 32;
 
       slotTop.style.transform = `translate3d(0, ${-topHeight * 6}px, 0)`;
       slotBottom.style.transform = `translate3d(0, ${-bottomHeight * 6}px, 0)`;
@@ -570,18 +557,17 @@
     }
 
     function preloadAround(idx) {
-      [idx - 1, idx, idx + 1, idx + 2].forEach((i) => {
-        const s = spreads[i];
-        if (!s) return;
-        if (s.top && s.top.type === 'image') {
-          const img = new Image();
-          img.src = s.top.src;
-        }
-        if (s.bottom && s.bottom.type === 'image') {
-          const img = new Image();
-          img.src = s.bottom.src;
-        }
-      });
+      /* Pré-carrega somente a próxima abertura para economizar RAM no iPhone */
+      const next = spreads[idx + 1];
+      if (!next) return;
+      if (next.top && next.top.type === 'image') {
+        const img = new Image();
+        img.src = next.top.src;
+      }
+      if (next.bottom && next.bottom.type === 'image') {
+        const img = new Image();
+        img.src = next.bottom.src;
+      }
     }
 
     function buildFaceHTML(block, includeHoles = true) {
@@ -593,7 +579,7 @@
       } else if (block.type === 'year') {
         inner = `<p class="editorial-year">${block.text}</p>`;
       } else if (block.type === 'image') {
-        inner = `<img src="${block.src}" alt="" draggable="false" loading="eager" />`;
+        inner = `<img src="${block.src}" alt="" draggable="false" decoding="async" />`;
       }
 
       const holes = includeHoles
@@ -708,7 +694,7 @@
 
       const shadeFront = leaf.querySelector('#shadeFront');
       const shadeBack = leaf.querySelector('#shadeBack');
-      const duration = 700;
+      const duration = 680;
       const start = performance.now();
 
       function tick(now) {
@@ -778,7 +764,7 @@
 
       const shadeFront = leaf.querySelector('#shadeFront');
       const shadeBack = leaf.querySelector('#shadeBack');
-      const duration = 700;
+      const duration = 680;
       const start = performance.now();
 
       function tick(now) {
