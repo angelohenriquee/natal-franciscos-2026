@@ -92,7 +92,6 @@
       height: 1920px;
     }
 
-    /* Folhas de baixo desalinhadas */
     .under-sheet {
       position: absolute;
       width: 1029px;
@@ -113,7 +112,6 @@
     .under-bottom-2 { left: 31px; top: 975px; transform: rotate(0.45deg); z-index: 2; background: #e8e2d7; }
     .under-visible { opacity: 1; }
 
-    /* Slots fixos (1029 x 790) - começam ocultos para não aparecer atrás da capa */
     .page-slot {
       position: absolute;
       left: 25.5px;
@@ -234,15 +232,19 @@
       width: 100%;
       height: 100%;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
       z-index: 2;
     }
 
+    /* Correção definitiva para fotos verticais como a A34: preserva a proporção exata sem esticar nem cortar */
     .sheet-content img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
       display: block;
       pointer-events: none;
     }
@@ -279,6 +281,19 @@
       color: var(--ink);
       text-align: center;
       opacity: 0.9;
+    }
+
+    .restart-link {
+      margin-top: 44px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 400;
+      font-size: 26px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink);
+      opacity: 0.72;
+      border-bottom: 1px solid rgba(42, 38, 35, 0.35);
+      padding-bottom: 8px;
     }
 
     .punch-hole {
@@ -460,11 +475,12 @@
             </div>
           </div>
 
-          <!-- Contracapa (página única final "2026") -->
+          <!-- Contracapa fechada (página única final) -->
           <div class="single-page-wrapper hidden" id="backCover">
             <div class="sheet-face">
               <div class="sheet-content">
                 <p class="editorial-year">2026</p>
+                <span class="restart-link">Ver álbum de novo</span>
               </div>
               <div class="paper-texture"></div>
               <div class="paper-light"></div>
@@ -704,8 +720,7 @@
         backCoverEl.classList.remove('opened', 'hidden');
         slotTopContent.innerHTML = '';
         slotBottomContent.innerHTML = '';
-        hintEl.textContent = 'Arraste para cima para voltar ao início';
-        hintEl.classList.remove('fade');
+        hintEl.classList.add('fade');
       } else {
         const s = spreads[idx];
         coverEl.classList.add('hidden');
@@ -764,8 +779,7 @@
       backCoverEl.classList.remove('hidden', 'opened');
       currentIndex = LAST_INDEX;
       updateUIControls();
-      hintEl.textContent = 'Arraste para cima para voltar ao início';
-      hintEl.classList.remove('fade');
+      hintEl.classList.add('fade');
       setTimeout(() => { isAnimating = false; }, 450);
     }
 
