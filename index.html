@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=2.5, user-scalable=yes, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Natal dos Franciscos 2026</title>
@@ -17,10 +17,6 @@
       --paper-bg: #f1ece3;
       --paper-edge: #dfd8cb;
       --ink: #2a2623;
-      --album-w: 1080;
-      --album-h: 1920;
-      --page-w: 1029;
-      --page-h: 790;
     }
 
     * {
@@ -42,17 +38,16 @@
         radial-gradient(ellipse 95% 75% at 18% 12%, rgba(255, 252, 245, 0.45) 0%, rgba(203, 197, 186, 0) 62%),
         linear-gradient(145deg, rgba(255, 253, 248, 0.22) 0%, rgba(203, 197, 186, 0) 46%, rgba(40, 34, 28, 0.28) 100%);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      touch-action: pan-x pan-y pinch-zoom;
+      touch-action: none;
       position: fixed;
       inset: 0;
     }
 
-    /* Textura leve e estática na mesa (zero custo de GPU no zoom) */
     .table-grain {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      opacity: 0.35;
+      opacity: 0.32;
       background-image:
         repeating-radial-gradient(circle at 0 0, transparent 0, rgba(90, 80, 68, 0.08) 1px, transparent 2px),
         repeating-linear-gradient(90deg, rgba(60, 52, 42, 0.04) 0px, rgba(60, 52, 42, 0.04) 1px, transparent 1px, transparent 4px);
@@ -68,6 +63,18 @@
       justify-content: center;
       padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
       z-index: 1;
+      overflow: hidden;
+    }
+
+    /* Camada que recebe o zoom de pinça (controlado por JS, não pelo Safari) */
+    .zoom-layer {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-origin: center center;
+      will-change: transform;
     }
 
     .stage-scaler {
@@ -76,8 +83,6 @@
       position: relative;
       transform-origin: center center;
       flex-shrink: 0;
-      perspective: 2200px;
-      perspective-origin: 50% 48%;
     }
 
     .album {
@@ -86,7 +91,7 @@
       height: 1920px;
     }
 
-    /* Folhas de baixo desalinhadas com sombra densa e otimizada */
+    /* Folhas de baixo desalinhadas */
     .under-sheet {
       position: absolute;
       width: 1029px;
@@ -94,62 +99,30 @@
       background: var(--paper-edge);
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.4s ease, transform 0.5s ease;
       box-shadow:
-        3px 5px 10px rgba(14, 11, 8, 0.48),
-        12px 20px 36px rgba(12, 9, 7, 0.42);
+        3px 5px 10px rgba(14, 11, 8, 0.45),
+        10px 18px 28px rgba(12, 9, 7, 0.38);
     }
 
-    .under-top-1 {
-      left: 19px;
-      top: 152px;
-      transform: rotate(-0.55deg);
-      z-index: 1;
-      background: #ddd6c9;
-    }
+    .under-top-1 { left: 19px; top: 152px; transform: rotate(-0.55deg); z-index: 1; background: #ddd6c9; }
+    .under-top-2 { left: 29px; top: 155px; transform: rotate(0.32deg); z-index: 2; background: #e7e1d6; }
+    .under-bottom-1 { left: 17px; top: 981px; transform: rotate(-0.92deg); z-index: 1; background: #dcd4c6; }
+    .under-bottom-2 { left: 31px; top: 975px; transform: rotate(0.45deg); z-index: 2; background: #e8e2d7; }
+    .under-visible { opacity: 1; }
 
-    .under-top-2 {
-      left: 29px;
-      top: 155px;
-      transform: rotate(0.32deg);
-      z-index: 2;
-      background: #e7e1d6;
-    }
-
-    .under-bottom-1 {
-      left: 17px;
-      top: 981px;
-      transform: rotate(-0.92deg);
-      z-index: 1;
-      background: #dcd4c6;
-    }
-
-    .under-bottom-2 {
-      left: 31px;
-      top: 975px;
-      transform: rotate(0.45deg);
-      z-index: 2;
-      background: #e8e2d7;
-    }
-
-    .under-visible {
-      opacity: 1;
-    }
-
-    /* Slots fixos (1029 x 790) */
     .page-slot {
       position: absolute;
       left: 25.5px;
       width: 1029px;
       height: 790px;
       z-index: 10;
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.5s ease;
     }
 
     .slot-top { top: 158px; }
     .slot-bottom { top: 972px; }
 
-    /* Sombras dinâmicas na página parada durante o giro */
     .static-cast-shade {
       position: absolute;
       inset: 0;
@@ -166,7 +139,6 @@
       background: linear-gradient(180deg, rgba(16, 12, 9, 0.72) 0%, rgba(16, 12, 9, 0.22) 52%, rgba(16, 12, 9, 0) 100%);
     }
 
-    /* Capa centralizada verticalmente */
     .cover-wrapper {
       position: absolute;
       left: 25.5px;
@@ -175,20 +147,12 @@
       height: 790px;
       z-index: 50;
       transform-origin: top center;
-      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
     }
 
-    .cover-wrapper.opened {
-      transform: translateY(-407px);
-      pointer-events: none;
-    }
+    .cover-wrapper.opened { transform: translateY(-407px); pointer-events: none; }
+    .cover-wrapper.hidden { opacity: 0; visibility: hidden; }
 
-    .cover-wrapper.hidden {
-      opacity: 0;
-      visibility: hidden;
-    }
-
-    /* Superfície da folha com sombras densas e baixo custo de memória */
     .sheet-face {
       position: absolute;
       inset: 0;
@@ -202,11 +166,10 @@
         inset 1px 1px 0 rgba(255, 253, 248, 0.72),
         inset -1px -1px 0 rgba(90, 80, 66, 0.28),
         var(--stack-shadow, 3px 6px 12px rgba(12, 9, 7, 0.48)),
-        var(--cast-shadow, 16px 24px 42px rgba(10, 8, 6, 0.46));
-      transition: box-shadow 0.55s ease;
+        var(--cast-shadow, 14px 22px 34px rgba(10, 8, 6, 0.44));
+      transition: box-shadow 0.5s ease;
     }
 
-    /* Textura de papel leve (zero SVG filter pesado no zoom do iOS) */
     .paper-texture {
       position: absolute;
       inset: 0;
@@ -246,7 +209,6 @@
       pointer-events: none;
     }
 
-    /* Tipografia Sans Serif elegante em todos os textos */
     .editorial-title {
       font-family: 'Plus Jakarta Sans', sans-serif;
       font-weight: 300;
@@ -281,28 +243,23 @@
       opacity: 0.9;
     }
 
-    /* Furos do papel */
     .punch-hole {
       position: absolute;
       width: 19px;
       height: 19px;
       border-radius: 50%;
       background: radial-gradient(circle at 38% 35%, #4a453f 0%, #1c1916 68%, #0e0c0a 100%);
-      box-shadow:
-        inset 1px 2px 4px rgba(0, 0, 0, 0.92),
-        0 1px 1px rgba(255, 252, 245, 0.55);
+      box-shadow: inset 1px 2px 4px rgba(0, 0, 0, 0.92), 0 1px 1px rgba(255, 252, 245, 0.55);
       z-index: 6;
       pointer-events: none;
     }
 
     .slot-top .punch-hole { bottom: 32px; }
     .slot-bottom .punch-hole { top: 32px; }
-
     .hole-1 { left: 217.5px; }
     .hole-2 { left: 505px; }
     .hole-3 { left: 792.5px; }
 
-    /* Argolas metálicas finas em SVG */
     .rings-layer {
       position: absolute;
       left: 25.5px;
@@ -312,14 +269,11 @@
       pointer-events: none;
       z-index: 120;
       opacity: 0;
-      transition: opacity 0.45s ease;
+      transition: opacity 0.4s ease;
     }
 
-    .rings-layer.visible {
-      opacity: 1;
-    }
+    .rings-layer.visible { opacity: 1; }
 
-    /* Folha animada (flip 3D) */
     .flip-leaf {
       position: absolute;
       left: 25.5px;
@@ -330,18 +284,10 @@
       pointer-events: none;
     }
 
-    .flip-leaf.from-bottom {
-      top: 972px;
-      transform-origin: center -12px;
-    }
+    .flip-leaf.from-bottom { top: 972px; transform-origin: center -12px; }
+    .flip-leaf.from-top { top: 158px; transform-origin: center 802px; }
 
-    .flip-leaf.from-top {
-      top: 158px;
-      transform-origin: center 802px;
-    }
-
-    .flip-face-front,
-    .flip-face-back {
+    .flip-face-front, .flip-face-back {
       position: absolute;
       inset: 0;
       width: 1029px;
@@ -350,9 +296,7 @@
       -webkit-backface-visibility: hidden;
     }
 
-    .flip-face-back {
-      transform: rotateX(180deg);
-    }
+    .flip-face-back { transform: rotateX(180deg); }
 
     .flip-shade {
       position: absolute;
@@ -363,7 +307,6 @@
       z-index: 10;
     }
 
-    /* Indicadores discretos */
     .hint {
       position: fixed;
       bottom: calc(26px + env(safe-area-inset-bottom));
@@ -405,64 +348,60 @@
   <div class="table-grain"></div>
 
   <div class="viewport">
-    <div class="stage-scaler" id="scaler">
-      <div class="album" id="album">
-        <div class="under-sheet under-top-1" id="underT1"></div>
-        <div class="under-sheet under-top-2" id="underT2"></div>
-        <div class="under-sheet under-bottom-1" id="underB1"></div>
-        <div class="under-sheet under-bottom-2" id="underB2"></div>
+    <div class="zoom-layer" id="zoomLayer">
+      <div class="stage-scaler" id="scaler">
+        <div class="album" id="album">
+          <div class="under-sheet under-top-1" id="underT1"></div>
+          <div class="under-sheet under-top-2" id="underT2"></div>
+          <div class="under-sheet under-bottom-1" id="underB1"></div>
+          <div class="under-sheet under-bottom-2" id="underB2"></div>
 
-        <div class="page-slot slot-top" id="slotTop"></div>
-        <div class="page-slot slot-bottom" id="slotBottom"></div>
+          <div class="page-slot slot-top" id="slotTop"></div>
+          <div class="page-slot slot-bottom" id="slotBottom"></div>
 
-        <div class="page-slot slot-top" style="pointer-events:none; z-index:40;">
-          <div class="static-cast-shade shade-top" id="staticShadeTop"></div>
-        </div>
-        <div class="page-slot slot-bottom" style="pointer-events:none; z-index:40;">
-          <div class="static-cast-shade shade-bottom" id="staticShadeBottom"></div>
-        </div>
-
-        <!-- Capa -->
-        <div class="cover-wrapper" id="cover">
-          <div class="sheet-face">
-            <div class="sheet-content">
-              <h1 class="editorial-title">Natal dos Franciscos<br>2026</h1>
-            </div>
-            <div class="paper-texture"></div>
-            <div class="paper-light"></div>
+          <div class="page-slot slot-top" style="pointer-events:none; z-index:40;">
+            <div class="static-cast-shade shade-top" id="staticShadeTop"></div>
           </div>
+          <div class="page-slot slot-bottom" style="pointer-events:none; z-index:40;">
+            <div class="static-cast-shade shade-bottom" id="staticShadeBottom"></div>
+          </div>
+
+          <div class="cover-wrapper" id="cover">
+            <div class="sheet-face">
+              <div class="sheet-content">
+                <h1 class="editorial-title">Natal dos Franciscos<br>2026</h1>
+              </div>
+              <div class="paper-texture"></div>
+              <div class="paper-light"></div>
+            </div>
+          </div>
+
+          <div class="rings-layer" id="rings">
+            <svg width="1029" height="128" viewBox="0 0 1029 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="wireGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#121110"/>
+                  <stop offset="40%" stop-color="#6a655e"/>
+                  <stop offset="65%" stop-color="#2c2a27"/>
+                  <stop offset="100%" stop-color="#0e0d0c"/>
+                </linearGradient>
+              </defs>
+              <path d="M233 22 C220 44, 220 96, 233 118" stroke="rgba(8,6,4,0.45)" stroke-width="9" stroke-linecap="round"/>
+              <path d="M227 16 C214 38, 214 90, 227 112" stroke="url(#wireGrad)" stroke-width="6.5" stroke-linecap="round"/>
+              <path d="M227 16 C229.5 38, 229.5 90, 227 112" stroke="rgba(255,252,245,0.28)" stroke-width="1.3" stroke-linecap="round"/>
+
+              <path d="M520.5 22 C507.5 44, 507.5 96, 520.5 118" stroke="rgba(8,6,4,0.45)" stroke-width="9" stroke-linecap="round"/>
+              <path d="M514.5 16 C501.5 38, 501.5 90, 514.5 112" stroke="url(#wireGrad)" stroke-width="6.5" stroke-linecap="round"/>
+              <path d="M514.5 16 C517 38, 517 90, 514.5 112" stroke="rgba(255,252,245,0.28)" stroke-width="1.3" stroke-linecap="round"/>
+
+              <path d="M808 22 C795 44, 795 96, 808 118" stroke="rgba(8,6,4,0.45)" stroke-width="9" stroke-linecap="round"/>
+              <path d="M802 16 C789 38, 789 90, 802 112" stroke="url(#wireGrad)" stroke-width="6.5" stroke-linecap="round"/>
+              <path d="M802 16 C804.5 38, 804.5 90, 802 112" stroke="rgba(255,252,245,0.28)" stroke-width="1.3" stroke-linecap="round"/>
+            </svg>
+          </div>
+
+          <div id="flipContainer"></div>
         </div>
-
-        <!-- 3 argolas metálicas finas em SVG -->
-        <div class="rings-layer" id="rings">
-          <svg width="1029" height="128" viewBox="0 0 1029 128" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="wireGrad" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stop-color="#121110"/>
-                <stop offset="40%" stop-color="#6a655e"/>
-                <stop offset="65%" stop-color="#2c2a27"/>
-                <stop offset="100%" stop-color="#0e0d0c"/>
-              </linearGradient>
-            </defs>
-
-            <!-- Sombra e arame 1 -->
-            <path d="M233 22 C220 44, 220 96, 233 118" stroke="rgba(8,6,4,0.45)" stroke-width="9" stroke-linecap="round"/>
-            <path d="M227 16 C214 38, 214 90, 227 112" stroke="url(#wireGrad)" stroke-width="6.5" stroke-linecap="round"/>
-            <path d="M227 16 C229.5 38, 229.5 90, 227 112" stroke="rgba(255,252,245,0.28)" stroke-width="1.3" stroke-linecap="round"/>
-
-            <!-- Sombra e arame 2 -->
-            <path d="M520.5 22 C507.5 44, 507.5 96, 520.5 118" stroke="rgba(8,6,4,0.45)" stroke-width="9" stroke-linecap="round"/>
-            <path d="M514.5 16 C501.5 38, 501.5 90, 514.5 112" stroke="url(#wireGrad)" stroke-width="6.5" stroke-linecap="round"/>
-            <path d="M514.5 16 C517 38, 517 90, 514.5 112" stroke="rgba(255,252,245,0.28)" stroke-width="1.3" stroke-linecap="round"/>
-
-            <!-- Sombra e arame 3 -->
-            <path d="M808 22 C795 44, 795 96, 808 118" stroke="rgba(8,6,4,0.45)" stroke-width="9" stroke-linecap="round"/>
-            <path d="M802 16 C789 38, 789 90, 802 112" stroke="url(#wireGrad)" stroke-width="6.5" stroke-linecap="round"/>
-            <path d="M802 16 C804.5 38, 804.5 90, 802 112" stroke="rgba(255,252,245,0.28)" stroke-width="1.3" stroke-linecap="round"/>
-          </svg>
-        </div>
-
-        <div id="flipContainer"></div>
       </div>
     </div>
   </div>
@@ -496,8 +435,8 @@
 
     let currentIndex = 0;
     let isAnimating = false;
-    let isPinching = false;
 
+    const zoomLayer = document.getElementById('zoomLayer');
     const scaler = document.getElementById('scaler');
     const slotTop = document.getElementById('slotTop');
     const slotBottom = document.getElementById('slotBottom');
@@ -512,6 +451,32 @@
     const flipContainer = document.getElementById('flipContainer');
     const hintEl = document.getElementById('hint');
     const counterEl = document.getElementById('counter');
+
+    /* Zoom e pan suaves controlados por JS (não estoura a RAM do Safari) */
+    let zScale = 1;
+    let zTx = 0;
+    let zTy = 0;
+    let lastPinchDist = 0;
+    let isPinching = false;
+    let panStartX = 0;
+    let panStartY = 0;
+    let touchStartY = 0;
+    let touchStartTime = 0;
+    let lastTapTime = 0;
+
+    function applyZoomTransform() {
+      if (zScale <= 1.01) {
+        zScale = 1;
+        zTx = 0;
+        zTy = 0;
+      } else {
+        const maxX = (window.innerWidth * (zScale - 1)) / 2;
+        const maxY = (window.innerHeight * (zScale - 1)) / 2;
+        zTx = Math.max(-maxX, Math.min(maxX, zTx));
+        zTy = Math.max(-maxY, Math.min(maxY, zTy));
+      }
+      zoomLayer.style.transform = `translate3d(${zTx}px, ${zTy}px, 0) scale(${zScale})`;
+    }
 
     function fitViewport() {
       const vw = window.innerWidth;
@@ -528,14 +493,6 @@
       const topHeight = progress;
       const bottomHeight = 1 - progress;
 
-      const topSpread = 8 + topHeight * 14;
-      const topShadowY = 14 + topHeight * 22;
-      const topBlur = 24 + topHeight * 32;
-
-      const botSpread = 8 + bottomHeight * 14;
-      const botShadowY = 14 + bottomHeight * 22;
-      const botBlur = 24 + bottomHeight * 32;
-
       slotTop.style.transform = `translate3d(0, ${-topHeight * 6}px, 0)`;
       slotBottom.style.transform = `translate3d(0, ${-bottomHeight * 6}px, 0)`;
 
@@ -543,11 +500,11 @@
       const botFace = slotBottom.querySelector('.sheet-face');
       if (topFace) {
         topFace.style.setProperty('--stack-shadow', `0 -${Math.round(topHeight * 6)}px 0 rgba(232,226,214,0.95), 0 ${Math.round(3 + topHeight * 5)}px ${Math.round(8 + topHeight * 8)}px rgba(12,9,7,${(0.38 + topHeight * 0.22).toFixed(2)})`);
-        topFace.style.setProperty('--cast-shadow', `${Math.round(topSpread)}px ${Math.round(topShadowY)}px ${Math.round(topBlur)}px rgba(10,8,6,${(0.34 + topHeight * 0.24).toFixed(2)})`);
+        topFace.style.setProperty('--cast-shadow', `${Math.round(8 + topHeight * 12)}px ${Math.round(14 + topHeight * 18)}px ${Math.round(22 + topHeight * 24)}px rgba(10,8,6,${(0.34 + topHeight * 0.24).toFixed(2)})`);
       }
       if (botFace) {
         botFace.style.setProperty('--stack-shadow', `0 ${Math.round(bottomHeight * 6)}px 0 rgba(232,226,214,0.95), 0 ${Math.round(3 + bottomHeight * 5)}px ${Math.round(8 + bottomHeight * 8)}px rgba(12,9,7,${(0.38 + bottomHeight * 0.22).toFixed(2)})`);
-        botFace.style.setProperty('--cast-shadow', `${Math.round(botSpread)}px ${Math.round(botShadowY)}px ${Math.round(botBlur)}px rgba(10,8,6,${(0.34 + bottomHeight * 0.24).toFixed(2)})`);
+        botFace.style.setProperty('--cast-shadow', `${Math.round(8 + bottomHeight * 12)}px ${Math.round(14 + bottomHeight * 18)}px ${Math.round(22 + bottomHeight * 24)}px rgba(10,8,6,${(0.34 + bottomHeight * 0.24).toFixed(2)})`);
       }
 
       underT1.style.transform = `translate(${-topHeight * 5}px, ${-topHeight * 7}px) rotate(${-0.4 - topHeight * 0.45}deg)`;
@@ -556,38 +513,18 @@
       underB2.style.transform = `translate(${bottomHeight * 4}px, ${bottomHeight * 3}px) rotate(${0.25 + bottomHeight * 0.35}deg)`;
     }
 
-    function preloadAround(idx) {
-      /* Pré-carrega somente a próxima abertura para economizar RAM no iPhone */
-      const next = spreads[idx + 1];
-      if (!next) return;
-      if (next.top && next.top.type === 'image') {
-        const img = new Image();
-        img.src = next.top.src;
-      }
-      if (next.bottom && next.bottom.type === 'image') {
-        const img = new Image();
-        img.src = next.bottom.src;
-      }
-    }
-
     function buildFaceHTML(block, includeHoles = true) {
       let inner = '';
-      if (!block || block.type === 'blank') {
-        inner = '';
-      } else if (block.type === 'quote') {
+      if (block && block.type === 'quote') {
         inner = `<p class="editorial-quote">${block.text}</p>`;
-      } else if (block.type === 'year') {
+      } else if (block && block.type === 'year') {
         inner = `<p class="editorial-year">${block.text}</p>`;
-      } else if (block.type === 'image') {
+      } else if (block && block.type === 'image') {
         inner = `<img src="${block.src}" alt="" draggable="false" decoding="async" />`;
       }
 
       const holes = includeHoles
-        ? `
-          <div class="punch-hole hole-1"></div>
-          <div class="punch-hole hole-2"></div>
-          <div class="punch-hole hole-3"></div>
-        `
+        ? `<div class="punch-hole hole-1"></div><div class="punch-hole hole-2"></div><div class="punch-hole hole-3"></div>`
         : '';
 
       return `
@@ -616,7 +553,6 @@
     function renderStaticSpread(idx) {
       staticShadeTop.style.opacity = 0;
       staticShadeBottom.style.opacity = 0;
-
       if (idx === 0) {
         coverEl.classList.remove('opened', 'hidden');
         ringsEl.classList.remove('visible');
@@ -640,7 +576,6 @@
         }
       }
       updateUIControls();
-      preloadAround(idx);
     }
 
     function openCover() {
@@ -649,10 +584,7 @@
       currentIndex = 1;
       renderStaticSpread(1);
       coverEl.classList.add('opened');
-      setTimeout(() => {
-        coverEl.classList.add('hidden');
-        isAnimating = false;
-      }, 650);
+      setTimeout(() => { coverEl.classList.add('hidden'); isAnimating = false; }, 650);
     }
 
     function closeCover() {
@@ -660,35 +592,24 @@
       isAnimating = true;
       coverEl.classList.remove('hidden');
       requestAnimationFrame(() => coverEl.classList.remove('opened'));
-      setTimeout(() => {
-        currentIndex = 0;
-        renderStaticSpread(0);
-        isAnimating = false;
-      }, 650);
+      setTimeout(() => { currentIndex = 0; renderStaticSpread(0); isAnimating = false; }, 650);
     }
 
     function flipNext() {
-      if (isAnimating) return;
+      if (isAnimating || zScale > 1.05) return;
       if (currentIndex === 0) return openCover();
       if (currentIndex >= spreads.length - 1) return;
 
       isAnimating = true;
       const fromSpread = spreads[currentIndex];
       const toSpread = spreads[currentIndex + 1];
-
       slotBottom.innerHTML = buildFaceHTML(toSpread.bottom, true);
 
       const leaf = document.createElement('div');
       leaf.className = 'flip-leaf from-bottom';
       leaf.innerHTML = `
-        <div class="flip-face-front">
-          ${buildFaceHTML(fromSpread.bottom, true)}
-          <div class="flip-shade" id="shadeFront"></div>
-        </div>
-        <div class="flip-face-back">
-          ${buildFaceHTML(toSpread.top, true)}
-          <div class="flip-shade" id="shadeBack"></div>
-        </div>
+        <div class="flip-face-front">${buildFaceHTML(fromSpread.bottom, true)}<div class="flip-shade" id="shadeFront"></div></div>
+        <div class="flip-face-back">${buildFaceHTML(toSpread.top, true)}<div class="flip-shade" id="shadeBack"></div></div>
       `;
       flipContainer.appendChild(leaf);
 
@@ -699,38 +620,26 @@
 
       function tick(now) {
         const raw = Math.min((now - start) / duration, 1);
-        const eased = raw < 0.5
-          ? 4 * raw * raw * raw
-          : 1 - Math.pow(-2 * raw + 2, 3) / 2;
-
+        const eased = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
         const angle = eased * 180;
         leaf.style.transform = `rotateX(${angle}deg)`;
-
         if (angle < 90) {
           const p = angle / 90;
-          shadeFront.style.opacity = p * 0.44;
-          shadeBack.style.opacity = 0;
-          staticShadeBottom.style.opacity = (1 - p) * 0.85;
-          staticShadeTop.style.opacity = p * 0.30;
+          shadeFront.style.opacity = p * 0.44; shadeBack.style.opacity = 0;
+          staticShadeBottom.style.opacity = (1 - p) * 0.85; staticShadeTop.style.opacity = p * 0.3;
         } else {
           const p = (180 - angle) / 90;
-          shadeFront.style.opacity = 0;
-          shadeBack.style.opacity = p * 0.38;
-          staticShadeBottom.style.opacity = 0;
-          staticShadeTop.style.opacity = p * 0.92;
+          shadeFront.style.opacity = 0; shadeBack.style.opacity = p * 0.38;
+          staticShadeBottom.style.opacity = 0; staticShadeTop.style.opacity = p * 0.92;
         }
-
-        if (raw < 1) {
-          requestAnimationFrame(tick);
-        } else {
+        if (raw < 1) requestAnimationFrame(tick);
+        else {
           currentIndex += 1;
           slotTop.innerHTML = buildFaceHTML(toSpread.top, true);
           flipContainer.innerHTML = '';
-          staticShadeTop.style.opacity = 0;
-          staticShadeBottom.style.opacity = 0;
+          staticShadeTop.style.opacity = 0; staticShadeBottom.style.opacity = 0;
           updateStackHeight(currentIndex);
           updateUIControls();
-          preloadAround(currentIndex);
           isAnimating = false;
         }
       }
@@ -738,27 +647,20 @@
     }
 
     function flipPrev() {
-      if (isAnimating) return;
+      if (isAnimating || zScale > 1.05) return;
       if (currentIndex === 1) return closeCover();
       if (currentIndex <= 0) return;
 
       isAnimating = true;
       const fromSpread = spreads[currentIndex];
       const toSpread = spreads[currentIndex - 1];
-
       slotTop.innerHTML = buildFaceHTML(toSpread.top, true);
 
       const leaf = document.createElement('div');
       leaf.className = 'flip-leaf from-top';
       leaf.innerHTML = `
-        <div class="flip-face-front">
-          ${buildFaceHTML(fromSpread.top, true)}
-          <div class="flip-shade" id="shadeFront"></div>
-        </div>
-        <div class="flip-face-back">
-          ${buildFaceHTML(toSpread.bottom, true)}
-          <div class="flip-shade" id="shadeBack"></div>
-        </div>
+        <div class="flip-face-front">${buildFaceHTML(fromSpread.top, true)}<div class="flip-shade" id="shadeFront"></div></div>
+        <div class="flip-face-back">${buildFaceHTML(toSpread.bottom, true)}<div class="flip-shade" id="shadeBack"></div></div>
       `;
       flipContainer.appendChild(leaf);
 
@@ -769,70 +671,91 @@
 
       function tick(now) {
         const raw = Math.min((now - start) / duration, 1);
-        const eased = raw < 0.5
-          ? 4 * raw * raw * raw
-          : 1 - Math.pow(-2 * raw + 2, 3) / 2;
-
+        const eased = raw < 0.5 ? 4 * raw * raw * raw : 1 - Math.pow(-2 * raw + 2, 3) / 2;
         const angle = -eased * 180;
         leaf.style.transform = `rotateX(${angle}deg)`;
-
         const absAngle = Math.abs(angle);
         if (absAngle < 90) {
           const p = absAngle / 90;
-          shadeFront.style.opacity = p * 0.44;
-          shadeBack.style.opacity = 0;
-          staticShadeTop.style.opacity = (1 - p) * 0.85;
-          staticShadeBottom.style.opacity = p * 0.30;
+          shadeFront.style.opacity = p * 0.44; shadeBack.style.opacity = 0;
+          staticShadeTop.style.opacity = (1 - p) * 0.85; staticShadeBottom.style.opacity = p * 0.3;
         } else {
           const p = (180 - absAngle) / 90;
-          shadeFront.style.opacity = 0;
-          shadeBack.style.opacity = p * 0.38;
-          staticShadeTop.style.opacity = 0;
-          staticShadeBottom.style.opacity = p * 0.92;
+          shadeFront.style.opacity = 0; shadeBack.style.opacity = p * 0.38;
+          staticShadeTop.style.opacity = 0; staticShadeBottom.style.opacity = p * 0.92;
         }
-
-        if (raw < 1) {
-          requestAnimationFrame(tick);
-        } else {
+        if (raw < 1) requestAnimationFrame(tick);
+        else {
           currentIndex -= 1;
           slotBottom.innerHTML = buildFaceHTML(toSpread.bottom, true);
           flipContainer.innerHTML = '';
-          staticShadeTop.style.opacity = 0;
-          staticShadeBottom.style.opacity = 0;
+          staticShadeTop.style.opacity = 0; staticShadeBottom.style.opacity = 0;
           updateStackHeight(currentIndex);
           updateUIControls();
-          preloadAround(currentIndex);
           isAnimating = false;
         }
       }
       requestAnimationFrame(tick);
     }
 
-    let touchStartY = 0;
-    let touchStartTime = 0;
+    function getDist(t1, t2) {
+      return Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+    }
 
     document.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 1) {
+      if (e.touches.length === 2) {
         isPinching = true;
+        lastPinchDist = getDist(e.touches[0], e.touches[1]);
         return;
       }
-      isPinching = false;
-      touchStartY = e.touches[0].clientY;
-      touchStartTime = Date.now();
+      if (e.touches.length === 1) {
+        isPinching = false;
+        touchStartY = e.touches[0].clientY;
+        touchStartTime = Date.now();
+        panStartX = e.touches[0].clientX - zTx;
+        panStartY = e.touches[0].clientY - zTy;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 2 && isPinching) {
+        const dist = getDist(e.touches[0], e.touches[1]);
+        if (lastPinchDist > 0) {
+          zScale = Math.max(1, Math.min(3, zScale * (dist / lastPinchDist)));
+          applyZoomTransform();
+        }
+        lastPinchDist = dist;
+        return;
+      }
+      if (e.touches.length === 1 && zScale > 1.05) {
+        zTx = e.touches[0].clientX - panStartX;
+        zTy = e.touches[0].clientY - panStartY;
+        applyZoomTransform();
+      }
     }, { passive: true });
 
     document.addEventListener('touchend', (e) => {
-      if (isPinching || e.touches.length > 0) {
+      if (isPinching) {
         if (e.touches.length === 0) isPinching = false;
         return;
       }
       if (e.changedTouches.length !== 1) return;
-      const vvScale = window.visualViewport ? window.visualViewport.scale : 1;
-      if (vvScale > 1.05) return;
+
+      const now = Date.now();
+      // Toque duplo reseta o zoom
+      if (zScale > 1.05 && now - lastTapTime < 280) {
+        zScale = 1;
+        applyZoomTransform();
+        lastTapTime = 0;
+        return;
+      }
+      lastTapTime = now;
+
+      if (zScale > 1.05) return;
 
       const endY = e.changedTouches[0].clientY;
       const deltaY = touchStartY - endY;
-      const elapsed = Date.now() - touchStartTime;
+      const elapsed = now - touchStartTime;
 
       if (Math.abs(deltaY) > 40) {
         if (deltaY > 0) flipNext();
