@@ -2,20 +2,20 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Natal dos Franciscos 2026</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
 
   <style>
     :root {
-      --table-bg: #9a948b;
-      --paper-bg: #ece7de;
-      --paper-edge: #dfd8cc;
+      --table-bg: #cbc5ba;
+      --paper-bg: #f1ece3;
+      --paper-edge: #dfd8cb;
       --ink: #2a2623;
       --album-w: 1080;
       --album-h: 1920;
@@ -39,21 +39,22 @@
       overflow: hidden;
       background-color: var(--table-bg);
       background-image:
-        radial-gradient(ellipse 95% 75% at 15% 12%, rgba(255, 250, 240, 0.34) 0%, rgba(154, 148, 139, 0) 60%),
-        linear-gradient(142deg, rgba(255, 252, 245, 0.14) 0%, rgba(154, 148, 139, 0) 46%, rgba(42, 37, 31, 0.34) 100%);
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      touch-action: none;
+        radial-gradient(ellipse 95% 75% at 18% 12%, rgba(255, 252, 245, 0.45) 0%, rgba(203, 197, 186, 0) 62%),
+        linear-gradient(145deg, rgba(255, 253, 248, 0.22) 0%, rgba(203, 197, 186, 0) 48%, rgba(80, 72, 62, 0.18) 100%);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: pan-x pan-y pinch-zoom;
       position: fixed;
       inset: 0;
     }
 
+    /* Textura mais presente na mesa */
     .table-grain {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      opacity: 0.10;
+      opacity: 0.20;
       mix-blend-mode: multiply;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       z-index: 0;
     }
 
@@ -84,7 +85,7 @@
       transform-style: preserve-3d;
     }
 
-    /* Folhas de baixo desalinhadas (estética da referência) */
+    /* Folhas de baixo desalinhadas que ganham/perdem altura conforme o usuário folheia */
     .under-sheet {
       position: absolute;
       width: 1029px;
@@ -92,10 +93,7 @@
       background: var(--paper-edge);
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.45s ease;
-      box-shadow:
-        2px 3px 6px rgba(24, 20, 16, 0.24),
-        10px 16px 34px rgba(22, 18, 14, 0.22);
+      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s ease;
     }
 
     .under-top-1 {
@@ -103,7 +101,7 @@
       top: 152px;
       transform: rotate(-0.55deg);
       z-index: 1;
-      background: #dbd4c8;
+      background: #ddd6c9;
     }
 
     .under-top-2 {
@@ -111,7 +109,7 @@
       top: 155px;
       transform: rotate(0.32deg);
       z-index: 2;
-      background: #e6e0d6;
+      background: #e7e1d6;
     }
 
     .under-bottom-1 {
@@ -119,7 +117,7 @@
       top: 981px;
       transform: rotate(-0.92deg);
       z-index: 1;
-      background: #dad2c6;
+      background: #dcd4c6;
     }
 
     .under-bottom-2 {
@@ -127,14 +125,14 @@
       top: 975px;
       transform: rotate(0.45deg);
       z-index: 2;
-      background: #e7e1d7;
+      background: #e8e2d7;
     }
 
     .under-visible {
       opacity: 1;
     }
 
-    /* Slots fixos (1029 x 790) */
+    /* Slots fixos (1029 x 790) com sombra controlada dinamicamente pela altura da pilha */
     .page-slot {
       position: absolute;
       left: 25.5px;
@@ -142,6 +140,7 @@
       height: 790px;
       transform-style: preserve-3d;
       z-index: 10;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .slot-top {
@@ -162,11 +161,11 @@
     }
 
     .shade-top {
-      background: linear-gradient(0deg, rgba(24, 20, 15, 0.55) 0%, rgba(24, 20, 15, 0.14) 52%, rgba(24, 20, 15, 0) 100%);
+      background: linear-gradient(0deg, rgba(28, 23, 18, 0.55) 0%, rgba(28, 23, 18, 0.14) 52%, rgba(28, 23, 18, 0) 100%);
     }
 
     .shade-bottom {
-      background: linear-gradient(180deg, rgba(24, 20, 15, 0.55) 0%, rgba(24, 20, 15, 0.14) 52%, rgba(24, 20, 15, 0) 100%);
+      background: linear-gradient(180deg, rgba(28, 23, 18, 0.55) 0%, rgba(28, 23, 18, 0.14) 52%, rgba(28, 23, 18, 0) 100%);
     }
 
     /* Capa centralizada verticalmente */
@@ -203,20 +202,21 @@
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       box-shadow:
-        inset 1px 1px 0 rgba(255, 253, 248, 0.65),
+        inset 1px 1px 0 rgba(255, 253, 248, 0.7),
         inset -1px -1px 0 rgba(120, 108, 92, 0.18),
-        2px 3px 5px rgba(24, 20, 16, 0.28),
-        14px 22px 46px rgba(22, 18, 14, 0.28),
-        4px 8px 18px rgba(22, 18, 14, 0.18);
+        var(--stack-shadow, 2px 4px 8px rgba(24, 20, 16, 0.24)),
+        var(--cast-shadow, 12px 20px 42px rgba(22, 18, 14, 0.24));
+      transition: box-shadow 0.55s ease;
     }
 
+    /* Textura de papel algodão bem mais evidente */
     .paper-texture {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      opacity: 0.25;
+      opacity: 0.42;
       mix-blend-mode: multiply;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 280 280' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 260 260' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
       z-index: 4;
     }
 
@@ -225,7 +225,7 @@
       inset: 0;
       pointer-events: none;
       background:
-        linear-gradient(142deg, rgba(255, 252, 244, 0.14) 0%, rgba(255, 252, 244, 0) 42%, rgba(45, 38, 30, 0.10) 100%),
+        linear-gradient(142deg, rgba(255, 252, 244, 0.16) 0%, rgba(255, 252, 244, 0) 42%, rgba(45, 38, 30, 0.11) 100%),
         linear-gradient(180deg, rgba(45, 38, 30, 0.08) 0%, rgba(255, 255, 255, 0) 11%, rgba(255, 255, 255, 0) 88%, rgba(45, 38, 30, 0.11) 100%);
       z-index: 5;
     }
@@ -249,38 +249,39 @@
       filter: contrast(0.97) saturate(0.96);
     }
 
+    /* Tipografia Sans Serif elegante em todos os textos */
     .editorial-title {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-weight: 400;
-      font-size: 66px;
-      letter-spacing: 0.03em;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 300;
+      font-size: 56px;
+      letter-spacing: 0.04em;
       color: var(--ink);
       text-align: center;
-      line-height: 1.28;
+      line-height: 1.32;
       padding: 0 80px;
       opacity: 0.92;
     }
 
     .editorial-quote {
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      font-style: italic;
-      font-weight: 400;
-      font-size: 48px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 300;
+      font-size: 38px;
+      letter-spacing: 0.01em;
       color: var(--ink);
       text-align: center;
-      line-height: 1.48;
+      line-height: 1.56;
       padding: 0 110px;
       opacity: 0.9;
     }
 
     .editorial-year {
-      font-family: 'Playfair Display', Georgia, serif;
-      font-weight: 400;
-      font-size: 92px;
-      letter-spacing: 0.14em;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 300;
+      font-size: 84px;
+      letter-spacing: 0.18em;
       color: var(--ink);
       text-align: center;
-      opacity: 0.92;
+      opacity: 0.9;
     }
 
     /* Furos do papel */
@@ -367,87 +368,16 @@
       z-index: 10;
     }
 
-    /* Botão da lupa no canto superior esquerdo */
-    .loupe-toggle {
-      position: fixed;
-      top: calc(14px + env(safe-area-inset-top));
-      left: 16px;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      border: 1px solid rgba(42, 38, 35, 0.22);
-      background: rgba(236, 231, 222, 0.65);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 250;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease, background 0.2s ease, transform 0.2s ease;
-      cursor: pointer;
-    }
-
-    .loupe-toggle.visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    .loupe-toggle.active {
-      background: #23201d;
-      color: #f4efe6;
-      border-color: rgba(255, 255, 255, 0.2);
-      transform: scale(1.06);
-    }
-
-    /* Lente circular de zoom 2x (estilo Pré-Visualização da Apple) */
-    .loupe-lens {
-      position: fixed;
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      pointer-events: none;
-      z-index: 300;
-      opacity: 0;
-      transform: translate(-50%, -50%) scale(0.92);
-      transition: opacity 0.16s ease, transform 0.16s ease;
-      background-repeat: no-repeat;
-      background-color: #ece7de;
-      border: 9px solid #1f1d1b;
-      box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.28),
-        0 18px 42px rgba(0, 0, 0, 0.45),
-        inset 0 6px 14px rgba(255, 255, 255, 0.28),
-        inset 0 -8px 18px rgba(0, 0, 0, 0.22);
-      overflow: hidden;
-    }
-
-    .loupe-lens::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.04) 38%, rgba(0, 0, 0, 0) 65%);
-      pointer-events: none;
-    }
-
-    .loupe-lens.show {
-      opacity: 1;
-      transform: translate(-50%, -50%) scale(1);
-    }
-
     /* Indicadores discretos */
     .hint {
       position: fixed;
       bottom: calc(26px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
-      font-size: 12px;
-      letter-spacing: 0.14em;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 400;
+      font-size: 11px;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       color: rgba(42, 38, 35, 0.72);
       z-index: 200;
@@ -462,8 +392,9 @@
       position: fixed;
       top: calc(18px + env(safe-area-inset-top));
       right: 20px;
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
-      font-size: 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 400;
+      font-size: 11px;
       letter-spacing: 0.12em;
       color: rgba(42, 38, 35, 0.6);
       z-index: 200;
@@ -545,25 +476,10 @@
     </div>
   </div>
 
-  <!-- Botão discreto da lupa (canto superior esquerdo) -->
-  <button class="loupe-toggle" id="loupeToggle" aria-label="Ativar lupa de zoom 2x">
-    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="11" cy="11" r="7"></circle>
-      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      <line x1="11" y1="8" x2="11" y2="14"></line>
-      <line x1="8" y1="11" x2="14" y2="11"></line>
-    </svg>
-  </button>
-
-  <!-- Lente da lupa 2x -->
-  <div class="loupe-lens" id="loupeLens"></div>
-
   <div class="counter" id="counter"></div>
   <div class="hint" id="hint">Arraste para cima para abrir</div>
 
   <script>
-    const ZOOM_LEVEL = 2; // Zoom exato de 2x
-
     const spreads = [
       { type: 'cover' },
       {
@@ -589,7 +505,7 @@
 
     let currentIndex = 0;
     let isAnimating = false;
-    let loupeMode = false;
+    let isPinching = false;
 
     const scaler = document.getElementById('scaler');
     const slotTop = document.getElementById('slotTop');
@@ -598,17 +514,13 @@
     const staticShadeBottom = document.getElementById('staticShadeBottom');
     const coverEl = document.getElementById('cover');
     const ringsEl = document.getElementById('rings');
-    const underEls = [
-      document.getElementById('underT1'),
-      document.getElementById('underT2'),
-      document.getElementById('underB1'),
-      document.getElementById('underB2')
-    ];
+    const underT1 = document.getElementById('underT1');
+    const underT2 = document.getElementById('underT2');
+    const underB1 = document.getElementById('underB1');
+    const underB2 = document.getElementById('underB2');
     const flipContainer = document.getElementById('flipContainer');
     const hintEl = document.getElementById('hint');
     const counterEl = document.getElementById('counter');
-    const loupeToggle = document.getElementById('loupeToggle');
-    const loupeLens = document.getElementById('loupeLens');
 
     function fitViewport() {
       const vw = window.innerWidth;
@@ -619,71 +531,41 @@
     window.addEventListener('resize', fitViewport);
     fitViewport();
 
-    function currentHasImages() {
-      const s = spreads[currentIndex];
-      return Boolean(s && ((s.top && s.top.type === 'image') || (s.bottom && s.bottom.type === 'image')));
-    }
+    /* Atualiza a sensação de altura/volume das pilhas de papel conforme avança nas páginas */
+    function updateStackHeight(idx) {
+      const total = spreads.length - 1;
+      const progress = Math.max(0, Math.min(1, (idx - 1) / Math.max(1, total - 1)));
+      const topHeight = progress;           // cresce conforme vira para cima
+      const bottomHeight = 1 - progress;    // diminui conforme sobra menos papel embaixo
 
-    function setLoupeMode(active) {
-      loupeMode = active && currentHasImages();
-      loupeToggle.classList.toggle('active', loupeMode);
-      if (!loupeMode) {
-        loupeLens.classList.remove('show');
-      } else {
-        hintEl.textContent = 'Deslize o dedo sobre a foto';
-        hintEl.classList.remove('fade');
-        setTimeout(() => {
-          if (loupeMode) hintEl.classList.add('fade');
-        }, 1800);
+      const topSpread = 6 + topHeight * 14;
+      const topShadowY = 10 + topHeight * 22;
+      const topBlur = 24 + topHeight * 38;
+
+      const botSpread = 6 + bottomHeight * 14;
+      const botShadowY = 10 + bottomHeight * 22;
+      const botBlur = 24 + bottomHeight * 38;
+
+      // Eleva levemente a página superior e ajusta sua sombra projetada
+      slotTop.style.transform = `translate3d(0, ${-topHeight * 6}px, 0)`;
+      slotBottom.style.transform = `translate3d(0, ${-bottomHeight * 6}px, 0)`;
+
+      const topFace = slotTop.querySelector('.sheet-face');
+      const botFace = slotBottom.querySelector('.sheet-face');
+      if (topFace) {
+        topFace.style.setProperty('--stack-shadow', `0 -${Math.round(topHeight * 5)}px 0 rgba(232,226,214,0.95), 0 ${Math.round(2 + topHeight * 4)}px ${Math.round(6 + topHeight * 6)}px rgba(24,20,16,${(0.22 + topHeight * 0.14).toFixed(2)})`);
+        topFace.style.setProperty('--cast-shadow', `${Math.round(topSpread)}px ${Math.round(topShadowY)}px ${Math.round(topBlur)}px rgba(22,18,14,${(0.18 + topHeight * 0.18).toFixed(2)})`);
       }
-    }
-
-    loupeToggle.addEventListener('click', (e) => {
-      e.stopPropagation();
-      setLoupeMode(!loupeMode);
-    });
-
-    function updateLoupeAt(clientX, clientY) {
-      if (!loupeMode) return;
-      const targetSlots = [slotTop, slotBottom];
-      let matched = null;
-
-      for (const slot of targetSlots) {
-        const img = slot.querySelector('img');
-        if (!img) continue;
-        const rect = img.getBoundingClientRect();
-        if (
-          clientX >= rect.left &&
-          clientX <= rect.right &&
-          clientY >= rect.top &&
-          clientY <= rect.bottom
-        ) {
-          matched = { img, rect };
-          break;
-        }
+      if (botFace) {
+        botFace.style.setProperty('--stack-shadow', `0 ${Math.round(bottomHeight * 5)}px 0 rgba(232,226,214,0.95), 0 ${Math.round(2 + bottomHeight * 4)}px ${Math.round(6 + bottomHeight * 6)}px rgba(24,20,16,${(0.22 + bottomHeight * 0.14).toFixed(2)})`);
+        botFace.style.setProperty('--cast-shadow', `${Math.round(botSpread)}px ${Math.round(botShadowY)}px ${Math.round(botBlur)}px rgba(22,18,14,${(0.18 + bottomHeight * 0.18).toFixed(2)})`);
       }
 
-      if (!matched) {
-        loupeLens.classList.remove('show');
-        return;
-      }
-
-      const { img, rect } = matched;
-      const lensSize = loupeLens.offsetWidth || 210;
-      const relX = clientX - rect.left;
-      const relY = clientY - rect.top;
-
-      const bgW = rect.width * ZOOM_LEVEL;
-      const bgH = rect.height * ZOOM_LEVEL;
-      const bgX = -(relX * ZOOM_LEVEL - lensSize / 2);
-      const bgY = -(relY * ZOOM_LEVEL - lensSize / 2);
-
-      loupeLens.style.backgroundImage = `url("${img.src}")`;
-      loupeLens.style.backgroundSize = `${bgW}px ${bgH}px`;
-      loupeLens.style.backgroundPosition = `${bgX}px ${bgY}px`;
-      loupeLens.style.left = `${clientX}px`;
-      loupeLens.style.top = `${clientY - 56}px`;
-      loupeLens.classList.add('show');
+      // Desloca sutilmente as folhas de baixo para evidenciar o volume real
+      underT1.style.transform = `translate(${-topHeight * 5}px, ${-topHeight * 7}px) rotate(${-0.4 - topHeight * 0.45}deg)`;
+      underT2.style.transform = `translate(${topHeight * 4}px, ${-topHeight * 3}px) rotate(${0.25 + topHeight * 0.35}deg)`;
+      underB1.style.transform = `translate(${-bottomHeight * 5}px, ${bottomHeight * 7}px) rotate(${-0.4 - bottomHeight * 0.5}deg)`;
+      underB2.style.transform = `translate(${bottomHeight * 4}px, ${bottomHeight * 3}px) rotate(${0.25 + bottomHeight * 0.35}deg)`;
     }
 
     function preloadAround(idx) {
@@ -732,24 +614,16 @@
     }
 
     function setUnderVisible(show) {
-      underEls.forEach((el) => el.classList.toggle('under-visible', show));
+      [underT1, underT2, underB1, underB2].forEach((el) => el.classList.toggle('under-visible', show));
     }
 
     function updateUIControls() {
       if (currentIndex === 0) {
         counterEl.classList.remove('visible');
-        loupeToggle.classList.remove('visible');
-        setLoupeMode(false);
         return;
       }
       counterEl.classList.add('visible');
       counterEl.textContent = `${currentIndex} / ${spreads.length - 1}`;
-      if (currentHasImages()) {
-        loupeToggle.classList.add('visible');
-      } else {
-        loupeToggle.classList.remove('visible');
-        setLoupeMode(false);
-      }
     }
 
     function renderStaticSpread(idx) {
@@ -770,6 +644,7 @@
         slotBottom.innerHTML = buildFaceHTML(s.bottom, true);
         ringsEl.classList.add('visible');
         setUnderVisible(true);
+        updateStackHeight(idx);
         if (idx === 1) {
           hintEl.textContent = 'Arraste para cima ou para baixo';
           setTimeout(() => hintEl.classList.add('fade'), 2200);
@@ -806,7 +681,7 @@
     }
 
     function flipNext() {
-      if (isAnimating || loupeMode) return;
+      if (isAnimating) return;
       if (currentIndex === 0) return openCover();
       if (currentIndex >= spreads.length - 1) return;
 
@@ -866,6 +741,7 @@
           flipContainer.innerHTML = '';
           staticShadeTop.style.opacity = 0;
           staticShadeBottom.style.opacity = 0;
+          updateStackHeight(currentIndex);
           updateUIControls();
           preloadAround(currentIndex);
           isAnimating = false;
@@ -875,7 +751,7 @@
     }
 
     function flipPrev() {
-      if (isAnimating || loupeMode) return;
+      if (isAnimating) return;
       if (currentIndex === 1) return closeCover();
       if (currentIndex <= 0) return;
 
@@ -936,6 +812,7 @@
           flipContainer.innerHTML = '';
           staticShadeTop.style.opacity = 0;
           staticShadeBottom.style.opacity = 0;
+          updateStackHeight(currentIndex);
           updateUIControls();
           preloadAround(currentIndex);
           isAnimating = false;
@@ -948,29 +825,26 @@
     let touchStartTime = 0;
 
     document.addEventListener('touchstart', (e) => {
-      if (e.target.closest('#loupeToggle')) return;
-      if (e.touches.length !== 1) return;
-      if (loupeMode) {
-        updateLoupeAt(e.touches[0].clientX, e.touches[0].clientY);
+      if (e.touches.length > 1) {
+        // Permite zoom com os dois dedos sem virar a página
+        isPinching = true;
         return;
       }
+      isPinching = false;
       touchStartY = e.touches[0].clientY;
       touchStartTime = Date.now();
     }, { passive: true });
 
-    document.addEventListener('touchmove', (e) => {
-      if (loupeMode && e.touches.length === 1) {
-        updateLoupeAt(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: true });
-
     document.addEventListener('touchend', (e) => {
-      if (e.target.closest('#loupeToggle')) return;
-      if (loupeMode) {
-        loupeLens.classList.remove('show');
+      if (isPinching || e.touches.length > 0) {
+        if (e.touches.length === 0) isPinching = false;
         return;
       }
       if (e.changedTouches.length !== 1) return;
+      // Só vira página se não estiver ampliado com pinça
+      const vvScale = window.visualViewport ? window.visualViewport.scale : 1;
+      if (vvScale > 1.05) return;
+
       const endY = e.changedTouches[0].clientY;
       const deltaY = touchStartY - endY;
       const elapsed = Date.now() - touchStartTime;
@@ -984,11 +858,6 @@
         else flipPrev();
       }
     }, { passive: true });
-
-    /* Suporte para testar a lupa com mouse no computador */
-    document.addEventListener('mousemove', (e) => {
-      if (loupeMode) updateLoupeAt(e.clientX, e.clientY);
-    });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') flipNext();
